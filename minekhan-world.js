@@ -910,6 +910,7 @@ const minEntityY = minHeight-40
 const netherHeight = 127
 const waterHeight = 62
 
+// If you add a block, add it to the end of blockData. If you add it in the middle, it will change the ids of other blocks and mess up world saves.
 const blockData = [
 	{
 		name: "air",
@@ -24722,10 +24723,10 @@ class Mob extends Entity{
 			this.world.sendEntityPos(this)
 			this.panick = 20
 		}
-		if(this.wet && this.burnTimer > 0) {
+		/*if(this.wet && this.burnTimer > 0) {
 			this.burnTimer = 0
-			poof(this.x,this.y-this.height/2+0.25,this.z, 8, this.dimension, this.width,0,this.depth, true)
-		}
+			this.world.poof(this.x,this.y-this.height/2+0.25,this.z, 8, this.dimension, this.width,0,this.depth, true)
+		}*/
 		this.burnTimer += this.maxBurnBlock
 		if(this.burnTimer > 16) this.burnTimer = 16
 		this.burning = this.burnTimer > 0
@@ -25469,6 +25470,7 @@ entities[entities.length] = class TextDisplay extends Entity{
 	}
 }
 
+// If you add an entity, add it to the end of entityOrder. Otherwise it will change the ids of other entities.
 let entityOrder = ['Item','BlockEntity', 'PrimedTNT', 'PrimedSuperTNT', 'PrimedUltraTNT', 'PrimedUnTNT', 'MovingBlock', 'EnderPearl', 'Snowball', 'Egg', 'SlingshotShot', 'Arrow', 'Sign', 'ItemFrame', 'ExperienceOrb', 'Cow', 'Pig', 'Creeper', 'Sheep', 'Chicken', 'Zombie', 'Skeleton', 'Spider', 'EnderDragon', 'BlockParticle', 'PoofParticle', 'FallingDustParticle', 'RedstoneParticle', 'ShockwaveParticle', 'SmokeParticle', 'NoteParticle', 'GlintParticle', 'FlameParticle', 'LavaParticle', 'DripParticle', 'SplashParticle', 'Spark', 'TextDisplay','Wolf','HeartParticle',"Blaze","SmallFireball","BlockDisplay","BeaconBeam","Enderman","Minecart"]
 let unorderedEntities = entities.slice()
 for(let i=0; i<entities.length; i++){
@@ -30571,7 +30573,7 @@ class Chunk {
 				let block = load.blocks[j], tags = load.tags[j]
 				if(!blockData[block]) continue
 				const z = j & 15, x = (j >> 4) & 15, y = (j >> 8) + minHeight
-				this.setBlock(x,y,z,block,world)
+				this.setBlock(x,y,z,block,this.world)
 				if(tags) this.setTags(x,y,z,tags)
 			}
 

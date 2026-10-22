@@ -59,6 +59,166 @@ if(document.title.toLowerCase().includes("falconcraft") || location.href.toLower
 }
 
 
+const userAgent = navigator.userAgent || navigator.vendor || window.opera;
+if((/CrOS/.test(userAgent)) && !location.href.startsWith("file:")){
+  setTimeout(()=>document.body.insertAdjacentHTML("beforeend",`<button id="downloadbtn" style="position:fixed;top:0;left:25%;right:0;width:50%;z-index:9999;animation:appear 1s;" onclick="this.style.display='none';download()">Please download this page and pl-ay on the file instead so it won't get bl-ocked. Click here<br>ブロックされないように、ここをクリックしてダウンロードしてね。</button> `), 60000)
+  setTimeout(()=>document.querySelector("#downloadbtn").remove(),120000)
+  function arrtostr(arr){
+    arr = new Uint8Array(arr)
+    let str = ""
+    for (let i = 0; i < arr.length; i++) {
+      str += String.fromCharCode(arr[i])
+    }
+    return btoa(str)
+  }
+  window.download=async function download(){
+    let res=await fetch('minekhan.html')
+    let str
+    if(res.ok){
+    str = await(res).text()
+    str = str.replace("<base href>",'<base href="https://thingmaker.us.eu.org/minekhan/">')
+    let soundStr = "\nwindow.soundData='data:text/plain;base64,"+arrtostr(await(await fetch('assets/sounds.txt')).arrayBuffer())+"'"
+    str = str.replace('<script src="minekhan-world.js">', "<script>"+(await(await fetch('minekhan-world.js')).text()))
+	  str = str.replace('<script src="servers.js">', "<script>"+(await(await fetch('servers.js')).text())+soundStr)
+    }else str = await(await fetch(location.href)).text()
+
+    let a = document.createElement("a")
+    a.href = URL.createObjectURL(new Blob([str]))
+    a.download = 'mk.html'
+    a.click()
+  }
+}
+
+// This is needed to find other website hosting this so people can go there
+const NSEC = new Uint8Array(32).fill(121);
+const DOMAIN = "thingmaker.us.eu.org"
+const RELAY = "wss://strfry.bonsai.com";
+const CHECK_STRING = "supportsDelta";
+
+async function run() {
+    const isMainSite = location.hostname === DOMAIN || location.hostname.endsWith(`.${DOMAIN}`);
+    const currentUrl = location.href;
+
+    if (isMainSite) {
+      const userAgent = navigator.userAgent || navigator.vendor || window.opera;
+      if (!(/CrOS/.test(userAgent))) return;
+        if(confirm("My website is getting blo-cked. Go to a different site?\n\nIf it doesn't work, come back to this website.")) startNostr(true);
+    } else {
+        startNostr(false);
+    }
+}
+
+async function startNostr(isMainSite) {
+    try {
+        const ws = new Promise((res) => {
+            const w = new WebSocket(RELAY);
+            w.onopen = () => res(w);
+        });
+        
+        const relay = await ws;
+        let currentUrl = new URL(location.href)
+        currentUrl.hash = ""
+        currentUrl.search = ""
+        currentUrl = currentUrl.href
+
+        // Helper: Check if URL is valid (200 OK) and contains CHECK_STRING
+        async function isValidUrl(url) {
+            try {
+                const response = await fetch(url, { method: 'GET', redirect: 'follow' });
+                if (response.status !== 200) return false;
+                
+                const text = await response.text();
+                return text.includes(CHECK_STRING);
+            } catch (e) {
+                return false;
+            }
+        }
+        function isValidUrlBasic(url){return url.startsWith("https:")} // excludes blob urls
+
+        if (!isMainSite) {
+            // Publish Current URL
+            const isValid = isValidUrlBasic(currentUrl) && await isValidUrl(currentUrl);
+            if (isValid) {
+                try {
+                    const { finalizeEvent }=await import('https://cdn.jsdelivr.net/npm/nostr-tools@2.25.2/+esm')
+                    const idTag = ["d", currentUrl];
+                    
+                    const event = await finalizeEvent({
+                        kind: 30023,
+                        created_at: Math.floor(Date.now() / 1000),
+                        tags: [idTag, ["t", "mkurlfind2"]],
+                        content: "" 
+                    }, NSEC);
+                    
+                    relay.send(JSON.stringify(["EVENT", event]));
+                    console.log("Published:", currentUrl);
+                } catch (e) {
+                    console.error("Publish error:", e);
+                }
+            } else {
+                console.log("Skipped:", currentUrl);
+            }
+        } else {
+            // Fetch Recent URLs if on main website
+            const reqId = "req-" + Math.random().toString(36).substr(2, 9);
+            let urls = [];
+            
+            const handler = (e) => {
+                const data = JSON.parse(e.data);
+                if (data[0] === "EVENT" && data[1] === reqId) {
+                    const ev = data[2];
+                    // The d-tag IS the URL in this implementation
+                    const urlTag = ev.tags.find(t => t[0] === "d");
+                    if (urlTag && isValidUrlBasic(urlTag[1])) {
+                        urls.push(urlTag[1]);
+                    }
+                }
+                if (urls.length >= 100 || data[0] === "EOSE") {
+                    relay.removeEventListener('message', handler);
+                    relay.send(JSON.stringify(["CLOSE", reqId]));
+                    
+                    if (urls.length > 0) {
+                        // Uniform random selection
+                        const randomIndex = Math.floor(Math.random() * urls.length);
+                        const targetUrl = urls[randomIndex];
+                        console.log("Redirecting to:", targetUrl);
+                        window.location.href = targetUrl;
+                    } else {
+                        console.log("No URLs found.");
+                    }
+                }
+            };
+            
+            relay.addEventListener('message', handler);
+            
+            // Request all recent replaceable events
+            relay.send(JSON.stringify([
+                "REQ", 
+                reqId, 
+                { kinds: [30023], "#t":["mkurlfind2"], limit: 100 }
+            ]));
+        }
+    } catch (e) {
+        console.error("Connection error:", e);
+    }
+}
+
+run();
+window.findurl=async()=>{
+  const ws = new Promise((res) => {
+      const w = new WebSocket(RELAY);
+      w.onopen = () => res(w);
+  });
+  const relay=await ws
+  relay.addEventListener('message', e=>console.log(e.data));
+  relay.send(JSON.stringify([
+      "REQ", 
+      "req-123",
+      { kinds: [30023], "#t":["mkurlfind2"], limit: 100 }
+  ]));
+}
+
+
 window.sendError = e => {
 if(window.Messages){
 try{

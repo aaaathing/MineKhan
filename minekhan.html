@@ -25061,7 +25061,7 @@ p.camera.transformation.elements.set(matrix)//*/
 			worldType = r === "World Type: Superflat" ? "superflat" : r === "World Type: Island" ? "island" : r === "World Type: Void" ? "void" : r === "World Type: Large" ? "large" : "alpha"
 			//fancyRivers = worldType === "large"
 			if(worldType === "superflat") trees = caves = structures = false
-		}, null, () => worldType === "alpha" ? "Old world type with trees and biomes." : worldType === "large" ? "Mountains, hills, forests, rivers, big rocks, and more." : worldType === "void" ? "To start building in void, use setblock command." : worldType === "island" ? "A very big island with a volcano. Surrounded by infinite ocean." : null,
+		}, null, () => worldType === "alpha" ? "Old world type with trees and biomes." : worldType === "large" ? "Mountains, hills, forests, rivers, big rocks, and more. Took me a year to create. Enjoy the nice forests!" : worldType === "void" ? "To start building in void, use setblock command." : worldType === "island" ? "A very big island with a volcano. Surrounded by infinite ocean." : null,
 		() => {
 			if(worldType === "island") return 3
 			if(worldType === "void") return 4
@@ -31219,31 +31219,38 @@ p.camera.transformation.elements.set(matrix)//*/
 		"Seeds for alpha world type",
 		{
 			name:"enormous jungle with giant lake",
-			seeds:[1151333698]
+			seeds:[1151333698],
+			worldType:"alpha"
 		},
 		{
 			name:"giant lake with jungle surrounding",
-			seeds:[543697467]
+			seeds:[543697467],
+			worldType:"alpha"
 		},
 		{
 			name:"flat at spawn",
-			seeds:[504051444]
+			seeds:[504051444],
+			worldType:"alpha"
 		},
 		{
 			name:"multiple combined ravines, x: -31, z: 36",
-			seeds:[1836373580]
+			seeds:[1836373580],
+			worldType:"alpha"
 		},
 		{
 			name:"a little strange",
-			seeds:[1081321651]
+			seeds:[1081321651],
+			worldType:"alpha"
 		},
 		{
 			name:"cave straight down to lava, x:60, z:20",
-			seeds:[700051287]
+			seeds:[700051287],
+			worldType:"alpha"
 		},
 		{
 			name:"Default seed (the only possible seed for older versions due to bug)",
-			seeds:[621763252]
+			seeds:[621763252],
+			worldType:"alpha"
 		},
 
 		"Seeds for large world type",
@@ -31340,24 +31347,50 @@ p.camera.transformation.elements.set(matrix)//*/
 			seeds:[1602182807]
 		}*/
 		{
+			name:"Many forests mountain", //used to be that windswept hill with a tall oak tree
+			seeds:[2015261523],
+			worldType:"large"
+		},
+		{
+			name:"Mystical spruce mountain", //used to be a big generated river in a plains
+			seeds:[1300106378],
+			worldType:"large"
+		},
+		{
+			name:"Birch beach",
+			seeds:[967175038],
+			worldType:"large"
+		},
+		{
+			name:"Sudden hill in a forest", // used to be a eroded badland, and the second one a network of small rivers in forest
+			seeds:[1512060318,1366869447],
+			worldType:"large"
+		},
+		// beach taiga: 271347179 go to z:100
+		{
 			name:"Mountains nearby",
-			seeds:[326941970]
+			seeds:[326941970],
+			worldType:"large"
 		},
 		{
 			name:"Jagged savanna and water",
-			seeds:[93745840]
+			seeds:[93745840],
+			worldType:"large"
 		},
 		{
 			name:"Dark forest",
-			seeds:[221593743]
+			seeds:[221593743],
+			worldType:"large"
 		},
 		{
 			name:"Many different forest biomes",
-			seeds:[1693477716]
+			seeds:[1693477716],
+			worldType:"large"
 		},
 		{
 			name:"Jungle",
-			seeds:[203157613]
+			seeds:[203157613],
+			worldType:"large"
 		},
 		/*{
 			name:"Bamboo forest ahead",
@@ -31365,7 +31398,8 @@ p.camera.transformation.elements.set(matrix)//*/
 		},*/
 		{
 			name:"Peaks",
-			seeds:[320977315,"good",-1678774288/*hash of "river contash"*/,1367041089,2045680738]
+			seeds:[320977315,"good",-1678774288/*hash of "river contash"*/,1367041089,2045680738],
+			worldType:"large"
 		},
 		/*{
 			name:"Boring forest",
@@ -31377,7 +31411,8 @@ p.camera.transformation.elements.set(matrix)//*/
 		},
 		{
 			name:"Old growth taiga",
-			seeds:[1880851319, 1543576784,284573285,1363713395,648694160,1557057873,209663001,1243749009,1483165089, /*pine*/1110966901,239411838,1444953357,547276209,1950575278,2090531263]
+			seeds:[1880851319, 1543576784,284573285,1363713395,648694160,1557057873,209663001,1243749009,1483165089, /*pine*/1110966901,239411838,1444953357,547276209,1950575278,2090531263],
+			worldType:"large"
 		},
 		/*{
 			name:"Birch forest with streams nearby",
@@ -31385,27 +31420,33 @@ p.camera.transformation.elements.set(matrix)//*/
 		},*/
 		{
 			name:"Sparse jungle",
-			seeds:[923024760]
+			seeds:[923024760],
+			worldType:"large"
 		},
 		{
 			name:"Steep taiga",
-			seeds:[188809457]
+			seeds:[188809457],
+			worldType:"large"
 		},
 		{
 			name:"Shrubland",
-			seeds:[1507469566,1657426992,411261530,811548604,1421774673,1507200581, /*dry shrubland*/1579501253,87346126,1602048876,1279931820,1039174358,1597486993,1990761070]
+			seeds:[1507469566,1657426992,411261530,811548604,1421774673,1507200581, /*dry shrubland*/1579501253,87346126,1602048876,1279931820,1039174358,1597486993,1990761070],
+			worldType:"large"
 		},
 		{
 			name:"Rocky plains",
-			seeds:[868934054,916636895,1903519170]
+			seeds:[868934054,916636895,1903519170],
+			worldType:"large"
 		},
 		{
 			name:"Windswept gravelly hills",
-			seeds:[845584051,980240375,1403146505]
+			seeds:[845584051,980240375,1403146505],
+			worldType:"large"
 		},
 		{
 			name:"Bamboo forest (not jungle)",
-			seeds:[651469073,67484676,1932141078,299219159,1031474587]
+			seeds:[651469073,67484676,1932141078,299219159,1031474587],
+			worldType:"large"
 		},
 	]
 	function initSeedTemplatesMenu(){
@@ -31418,6 +31459,7 @@ p.camera.transformation.elements.set(matrix)//*/
 			div.onclick = e => {
 				seedBox.value = obj.seeds[floor(rand(obj.seeds.length))]
 				if(!boxCenterTop.value) boxCenterTop.value = obj.name
+				worldType = obj.worldType
 				changeScene(previousScreen)
 			}
 			let br = "<br>"
