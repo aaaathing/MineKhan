@@ -1008,8 +1008,8 @@ Chunks are kept in memory until you restart. So don't explore too far or memory 
   <input type="text" id="invTextbox" class="hidden" style="position: absolute; top: 0px; left: 0px; z-index: 1; box-sizing:border-box;">
 	<div id="onhover" class="hidden"></div>
 	<p id="savedirections" class="hidden" style="position: absolute; top: 40px; left: 10px; z-index: 1; background-color: rgba(255, 255, 255, 0.3);">
-		It is probably a bad<br>
-		idea to use save codes.
+		Downloading is better<br>
+		because save codes are missing some things.
 	</p>
 	<div style="position:absolute;box-sizing:border-box;" id="modBoxContainer" class="hidden">
 		<button onclick="window.modBoxShow.classList.remove('hidden')">Edit JS code</button>
@@ -1129,7 +1129,7 @@ Chunks are kept in memory until you restart. So don't explore too far or memory 
       <a onclick="scrollToEl('help_servers')">Servers</a>
       <a onclick="scrollToEl('help_rp')">Resource packs</a>
       <a onclick="scrollToEl('help_mod')">Code</a>
-      <a onclick="scrollToEl('help_wiki')">MineKhan Wiki</a>
+      <!--<a onclick="scrollToEl('help_wiki')">MineKhan Wiki</a>-->
 		</nav>
     <div class="content">
       <section id="help_about">
@@ -1146,10 +1146,10 @@ Chunks are kept in memory until you restart. So don't explore too far or memory 
         Then, when Willard made his own website (willard.fun), thingMaker copied the code and programmed it more and so after many years it became this.<br>
         The End.<br>
 				<br>
+				<p>I spent a very long time adding things to MineKhan. I wrote code by hand and some copy pasting (before AI). It was more than 3 years. It was maybe wasted.</p>
 				<a href="updates.txt" target="_blank">Changelog</a>
 				<br><br>
 				<img src="assets/images/sij.png" loading="lazy">
-        If you want to suggest stuff, you should go to the <a href="/" target="_blank">website that this is on</a> or <a href="https://github.com/aaaathing/MineKhan">here</a>
 				<pre id="credits"></pre>
       </section>
 			<section>
@@ -1828,11 +1828,43 @@ world[""].setBlock(10,50,10, blockIds.stone)
 <pre><code><ul><li>health</li><li>oxygen</li><li>food</li><li>foodSaturation</li><li>foodExhaustion</li><li>XP</li><li>level</li><li>burnTimer</li><li>die</li></ul></code></pre>
 <p>There is more but they might be less useful</p>
 </details>
+<hr>
+<p>// You can't directly access the client side, so it might be harder to show menus and stuff.</p>
+<p>// There is a thing called custom menu that lets you show a menu with HTML (but no JS). Only in MineKhan-thingmaker.</p>
+<p>// You can use buttons and forms. Do not set onclick or onsubmit because it can't run Javascript on client side.</p>
+<pre><code>
+// Show the menu like this: player.connection.send({type:"customMenu", data:"the content of your menu"})
+// Detect clicks and submit using this (put something between the {} brackets): world.on("customMenuAction", e => { })
+
+// Example:
+world.on("join", e => {
+	e.player.connection.send({type:"customMenu", data:`
+	&lt;h1>Something&lt;/h1>
+	You can get stuff from this shop.
+	&lt;button name="get_stuff">Get stuff&lt;/button>
+	This is form.
+	&lt;form>
+		&lt;label for="usersMessage">Enter your message: &lt;/label>
+    &lt;input type="text" name="usersMessage" required />
+		&lt;input type="submit" value="Send the message">
+	&lt;/form>
+	`})
+})
+world.on("customMenuAction", e => {
+	if(e.data === "get_stuff"){ // e.data can be the name of the button
+		e.player.newInvItem(blockIds.dirt)
+	}else if(typeof e.data === "object" && e.data.usersMessage){ // If they submit the form, e.data will be a object
+		for(let p of world.players){
+			p.sendMessage("The form was submitted! The message: "+e.data.usersMessage)
+		}
+	}
+})
+</code></pre>
 			</section>
-      <section id="help_wiki">
+      <!--<section id="help_wiki">
 				<h1>MineKhan Wiki</h1>
 				The MineKhan Wiki contains more information. Click <a href="/minekhan-website/wiki" target="_blank">here</a> to open it.
-			</section>
+			</section>-->
     </div>
   </article>
 	<style>
@@ -18741,14 +18773,12 @@ r 11 y  n  n  n
       }
       if(this.die){
         this.dieEffect += 0.05
-				this.prevDieRotate = this.dieRotate
-        this.dieRotate = min(this.dieEffect**2*2,1)*Math.PI2
 				if(this.dieEffect > 1){
-					this.dieEffect = 0
-					this.prevDieRotate = 0
-					this.dieRotate = 0
+					this.dieEffect = 1
 					//this.hidden = true
 				}
+				this.prevDieRotate = this.dieRotate
+        this.dieRotate = min(this.dieEffect**2*2,1)*Math.PI2
       }
 			if(this.prevHolding !== this.holding){
 				this.prevHolding = this.holding
@@ -30324,6 +30354,8 @@ p.camera.transformation.elements.set(matrix)//*/
 		}
 	}
 
+	// To add a sound, add it to the sounds file or do something like: sounds["soundname"] = await audioCtx.decodeAudioData(soundData); on server side: world.playSound(x,y,z, name, volume = 1, pitch = 1, range = 16)
+	// It will only be played on the clients that have the sound.
 	let sounds = {
 		"dirt.dig1":"refer:gravel.dig1",
 		"dirt.dig2":"refer:gravel.dig2",

@@ -96,8 +96,8 @@ e[e.length]=class{static svalue=1234},e[0].svalue||alert("MineKhan may not work 
 <input type="text" id="invTextbox" class="hidden" style="position:absolute;top:0;left:0;z-index:1;box-sizing:border-box">
 <div id="onhover" class="hidden"></div>
 <p id="savedirections" class="hidden" style="position:absolute;top:40px;left:10px;z-index:1;background-color:rgba(255,255,255,.3)">
-It is probably a bad<br>
-idea to use save codes.
+Downloading is better<br>
+because save codes are missing some things.
 </p>
 <div style="position:absolute;box-sizing:border-box" id="modBoxContainer" class="hidden">
 <button onclick='window.modBoxShow.classList.remove("hidden")
@@ -172,8 +172,6 @@ idea to use save codes.
 '>Resource packs</a>
 <a onclick='scrollToEl("help_mod")
 '>Code</a>
-<a onclick='scrollToEl("help_wiki")
-'>MineKhan Wiki</a>
 </nav>
 <div class="content">
 <section id="help_about">
@@ -185,10 +183,10 @@ After many days, he ported it from a pjs program to to a webpage.<br>
 Then, when Willard made his own website (willard.fun), thingMaker copied the code and programmed it more and so after many years it became this.<br>
 The End.<br>
 <br>
+<p>I spent a very long time adding things to MineKhan. I wrote code by hand and some copy pasting (before AI). It was more than 3 years. It was maybe wasted.</p>
 <a href="updates.txt" target="_blank">Changelog</a>
 <br><br>
 <img src="assets/images/sij.png" loading="lazy">
-If you want to suggest stuff, you should go to the <a href="/" target="_blank">website that this is on</a> or <a href="https://github.com/aaaathing/MineKhan">here</a>
 <pre id="credits"></pre>
 </section>
 <section>
@@ -814,10 +812,38 @@ world[""].setBlock(10,50,10, blockIds.stone)
 <pre><code><ul><li>health<li>oxygen<li>food<li>foodSaturation<li>foodExhaustion<li>XP<li>level<li>burnTimer<li>die</ul></code></pre>
 <p>There is more but they might be less useful</p>
 </details>
-</section>
-<section id="help_wiki">
-<h1>MineKhan Wiki</h1>
-The MineKhan Wiki contains more information. Click <a href="/minekhan-website/wiki" target="_blank">here</a> to open it.
+<hr>
+<p>// You can't directly access the client side, so it might be harder to show menus and stuff.</p>
+<p>// There is a thing called custom menu that lets you show a menu with HTML (but no JS). Only in MineKhan-thingmaker.</p>
+<p>// You can use buttons and forms. Do not set onclick or onsubmit because it can't run Javascript on client side.</p>
+<pre><code>
+// Show the menu like this: player.connection.send({type:"customMenu", data:"the content of your menu"})
+// Detect clicks and submit using this (put something between the {} brackets): world.on("customMenuAction", e => { })
+
+// Example:
+world.on("join", e => {
+	e.player.connection.send({type:"customMenu", data:`
+	&lt;h1>Something&lt;/h1>
+	You can get stuff from this shop.
+	&lt;button name="get_stuff">Get stuff&lt;/button>
+	This is form.
+	&lt;form>
+		&lt;label for="usersMessage">Enter your message: &lt;/label>
+    &lt;input type="text" name="usersMessage" required />
+		&lt;input type="submit" value="Send the message">
+	&lt;/form>
+	`})
+})
+world.on("customMenuAction", e => {
+	if(e.data === "get_stuff"){ // e.data can be the name of the button
+		e.player.newInvItem(blockIds.dirt)
+	}else if(typeof e.data === "object" && e.data.usersMessage){ // If they submit the form, e.data will be a object
+		for(let p of world.players){
+			p.sendMessage("The form was submitted! The message: "+e.data.usersMessage)
+		}
+	}
+})
+</code></pre>
 </section>
 </div>
 </article>
@@ -3475,7 +3501,7 @@ this.capeTex&&("cape"===e.name||e.name.startsWith("elytra"))?(gl.activeTexture(g
 class Mob extends Entity{static mob=!0
 mob=!0
 pushes=!0
-constructor(){super(...arguments),this.health=0,this.path=null,this.walking=!1,this.panick=0,this.drop=null,this.dropAmount=0,this.burnTimer=0,this.burning=!1,this.oxygen=20,this.spinTarget=0,this.spinTargetPitch=0,this.die=!1,this.lastDamage=0,this.lastStepSound=0,this.noScale=!0,this.target=null,this.targetEnt=null,this.attackCooldown=0,this.attractEnt=null,this.attractedBy=null,this.holding=this.prevHolding=0,this.canClimb=!1,this.canFly=!1,this.sitting=!1,this.owner=null,this.name=null,this.effects={},this.doInterpolate=!0}mobUpdate(e){this.maxBurnBlock=this.maxDamageBlock=0,this.updateVelocity(e),this.move(e),this.walking=!(!this.path||!this.path.length),this.panick>0&&this.panick--,this.previousYaw-this.yaw>Math.PI&&(this.previousYaw+=Math.PId),this.previousYaw-this.yaw<-Math.PI&&(this.previousYaw-=Math.PId),this.targetEnt=this.target&&getEntityOrPlayer(this.target),this.attractEnt=this.attractedBy&&getEntityOrPlayer(this.attractedBy),this.burning=this.burnTimer>0,this.harmEffect>0&&(this.harmEffect-=3),this.health<0&&(this.health=0),this.health<=0&&!this.die&&(this.die=!0),this.die&&(this.dieEffect+=.05,this.prevDieRotate=this.dieRotate,this.dieRotate=min(this.dieEffect**2*2,1)*Math.PI2,this.dieEffect>1&&(this.dieEffect=0,this.prevDieRotate=0,this.dieRotate=0)),this.prevHolding!==this.holding&&(this.prevHolding=this.holding,this.updateHolding&&this.updateHolding()),this.prevName!==this.name&&(this.prevName=this.name,this.name?this.nameText?this.nameText.setText(this.name):this.nameText=world.generateTextForEntity(this.name,this,1/4,null,[0,0,0,.7]):this.nameText=null),this.nameText&&(this.nameText.update(),this.nameText.dimension=this.dimension,this.nameText.x=this.x,this.nameText.y=this.y+this.height/2+.25,this.nameText.z=this.z)}}entities[entities.length]=class extends Mob{static name2="Cow"
+constructor(){super(...arguments),this.health=0,this.path=null,this.walking=!1,this.panick=0,this.drop=null,this.dropAmount=0,this.burnTimer=0,this.burning=!1,this.oxygen=20,this.spinTarget=0,this.spinTargetPitch=0,this.die=!1,this.lastDamage=0,this.lastStepSound=0,this.noScale=!0,this.target=null,this.targetEnt=null,this.attackCooldown=0,this.attractEnt=null,this.attractedBy=null,this.holding=this.prevHolding=0,this.canClimb=!1,this.canFly=!1,this.sitting=!1,this.owner=null,this.name=null,this.effects={},this.doInterpolate=!0}mobUpdate(e){this.maxBurnBlock=this.maxDamageBlock=0,this.updateVelocity(e),this.move(e),this.walking=!(!this.path||!this.path.length),this.panick>0&&this.panick--,this.previousYaw-this.yaw>Math.PI&&(this.previousYaw+=Math.PId),this.previousYaw-this.yaw<-Math.PI&&(this.previousYaw-=Math.PId),this.targetEnt=this.target&&getEntityOrPlayer(this.target),this.attractEnt=this.attractedBy&&getEntityOrPlayer(this.attractedBy),this.burning=this.burnTimer>0,this.harmEffect>0&&(this.harmEffect-=3),this.health<0&&(this.health=0),this.health<=0&&!this.die&&(this.die=!0),this.die&&(this.dieEffect+=.05,this.dieEffect>1&&(this.dieEffect=1),this.prevDieRotate=this.dieRotate,this.dieRotate=min(this.dieEffect**2*2,1)*Math.PI2),this.prevHolding!==this.holding&&(this.prevHolding=this.holding,this.updateHolding&&this.updateHolding()),this.prevName!==this.name&&(this.prevName=this.name,this.name?this.nameText?this.nameText.setText(this.name):this.nameText=world.generateTextForEntity(this.name,this,1/4,null,[0,0,0,.7]):this.nameText=null),this.nameText&&(this.nameText.update(),this.nameText.dimension=this.dimension,this.nameText.x=this.x,this.nameText.y=this.y+this.height/2+.25,this.nameText.z=this.z)}}entities[entities.length]=class extends Mob{static name2="Cow"
 defaultName="Cow"
 constructor(e,t,i){var a=textureCoords[textureMap.cow],r=generateVAO(shapes.cowBody,a[0],a[1],a[2]-a[0],a[5]-a[1])
 super(e,t,i,0,0,0,0,0,1,21/16,1,null,null,r.size,3e5,r.vao)
@@ -6914,101 +6940,101 @@ var h=i[2*a+1]
 h&&s.setTags(o+e,r+t,l+a,h)}}function bo(e,t,a,s,o,n,r,i,l){if(e>s){var d=e
 e=s,s=d}if(t>o){var h=t
 t=o,o=h}if(a>n){var c=a
-a=n,n=c}for(var u=e;s>=u;u++)for(var p=t;o>=p;p++)for(var m=a;n>=m;m++)l.getBlock(u,p,m)===r&&l.setBlock(u,p,m,i)}function vo(e,t){e.prevPosCmd=[round(e.x),ceil(e.y-.5*e.height),round(e.z)],t.world.sendPlayer({type:"clientCmd",data:"fromPlayer",args:{x:e.prevPosCmd[0],y:e.prevPosCmd[1],z:e.prevPosCmd[2]}},e.id)}function Bo(e,t,a){t.prevPosCmd&&(fo(t.prevPosCmd[0],t.prevPosCmd[1],t.prevPosCmd[2],round(t.x),ceil(t.y-.5*t.height),round(t.z),e,a),a.world.sendPlayer({type:"clientCmd",data:"cancelFrom",args:{}},t.id))}function So(e,t){e.prevPosCmd&&(wo(e.prevPosCmd[0],e.prevPosCmd[1],e.prevPosCmd[2],round(e.x),ceil(e.y-.5*e.height),round(e.z),t),e.copiedBlocksCmd=ko,t.world.sendPlayer({type:"clientCmd",data:"copySelect",args:{w:ko.length,h:ko[0].length,d:ko[0][0].length}},e.id))}function xo(e,t){e.prevPosCmd&&(ko=e.copiedBlocksCmd,ko&&(yo(round(e.x),ceil(e.y-.5*e.height),round(e.z),t),t.world.sendPlayer({type:"clientCmd",data:"cancelFrom",args:{}},e.id)))}function Po(e,t,a,s){a.prevPosCmd&&(bo(a.prevPosCmd[0],a.prevPosCmd[1],a.prevPosCmd[2],round(a.x),ceil(a.y-.5*a.height),round(a.z),e,t,s),s.world.sendPlayer({type:"clientCmd",data:"cancelFrom",args:{}},a.id))}let To,No=0
-async function Co(e,t,a,s,o,n,r,i){let l=No,d=e*e,h=a*a,c=(e-1.2)*(e-1.2),u=(a-1.2)*(a-1.2)
-for(let p=floor(-e);p<=ceil(e);p++)for(let e=floor(-t);e<=ceil(t);e++)for(let t=floor(-a);t<=ceil(a);t++){if(p*p/d+t*t/h<1&&p*p/c+t*t/u>=1&&(i.setBlock(round(o+p),round(n+e),round(r+t),s),await sleep(10),No>l))return}}async function zo(e,t,a,s,o,n,r,i){let l=No,d=e*e,h=a*a
-for(let c=floor(-e);c<=ceil(e);c++)for(let e=floor(-t);e<=ceil(t);e++)for(let t=floor(-a);t<=ceil(a);t++){if(c*c/d+t*t/h<1&&(i.setBlock(round(o+c),round(n+e),round(r+t),s),await sleep(10),No>l))return}}async function Lo(e,t,a,s,o,n,r,i){let l=No,d=e*e,h=t*t,c=a*a,u=(e-1.5)*(e-1.5),p=(t-1.5)*(t-1.5),m=(a-1.5)*(a-1.5)
-for(let g=floor(-t);g<=ceil(t);g++)for(let t=floor(-e);t<=ceil(e);t++)for(let e=floor(-a);e<=ceil(a);e++){if(t*t/d+g*g/h+e*e/c<1&&t*t/u+g*g/p+e*e/m>=1&&(i.setBlock(round(o+t),round(n+g),round(r+e),s),await sleep(10),No>l))return}}async function Io(e,t,a,s,o,n,r,i){let l=No,d=e*e,h=t*t,c=a*a
-for(let u=floor(-t);u<=ceil(t);u++)for(let t=floor(-e);t<=ceil(e);t++)for(let e=floor(-a);e<=ceil(a);e++){if(t*t/d+u*u/h+e*e/c<1&&(i.setBlock(round(o+t),round(n+u),round(r+e),s),await sleep(10),No>l))return}}function Ro(e,t,a){if("@s"===e)return[t]
+a=n,n=c}for(var u=e;s>=u;u++)for(var p=t;o>=p;p++)for(var m=a;n>=m;m++)l.getBlock(u,p,m)===r&&l.setBlock(u,p,m,i)}function vo(e,t){e.prevPosCmd=[round(e.x),ceil(e.y-.5*e.height),round(e.z)],t.world.sendPlayer({type:"clientCmd",data:"fromPlayer",args:{x:e.prevPosCmd[0],y:e.prevPosCmd[1],z:e.prevPosCmd[2]}},e.id)}function Bo(e,t,a){t.prevPosCmd&&(fo(t.prevPosCmd[0],t.prevPosCmd[1],t.prevPosCmd[2],round(t.x),ceil(t.y-.5*t.height),round(t.z),e,a),a.world.sendPlayer({type:"clientCmd",data:"cancelFrom",args:{}},t.id))}function So(e,t){e.prevPosCmd&&(wo(e.prevPosCmd[0],e.prevPosCmd[1],e.prevPosCmd[2],round(e.x),ceil(e.y-.5*e.height),round(e.z),t),e.copiedBlocksCmd=ko,t.world.sendPlayer({type:"clientCmd",data:"copySelect",args:{w:ko.length,h:ko[0].length,d:ko[0][0].length}},e.id))}function xo(e,t){e.prevPosCmd&&(ko=e.copiedBlocksCmd,ko&&(yo(round(e.x),ceil(e.y-.5*e.height),round(e.z),t),t.world.sendPlayer({type:"clientCmd",data:"cancelFrom",args:{}},e.id)))}function Po(e,t,a,s){a.prevPosCmd&&(bo(a.prevPosCmd[0],a.prevPosCmd[1],a.prevPosCmd[2],round(a.x),ceil(a.y-.5*a.height),round(a.z),e,t,s),s.world.sendPlayer({type:"clientCmd",data:"cancelFrom",args:{}},a.id))}let To=0
+async function No(e,t,a,s,o,n,r,i){let l=To,d=e*e,h=a*a,c=(e-1.2)*(e-1.2),u=(a-1.2)*(a-1.2)
+for(let p=floor(-e);p<=ceil(e);p++)for(let e=floor(-t);e<=ceil(t);e++)for(let t=floor(-a);t<=ceil(a);t++){if(p*p/d+t*t/h<1&&p*p/c+t*t/u>=1&&(i.setBlock(round(o+p),round(n+e),round(r+t),s),await sleep(10),To>l))return}}async function Co(e,t,a,s,o,n,r,i){let l=To,d=e*e,h=a*a
+for(let c=floor(-e);c<=ceil(e);c++)for(let e=floor(-t);e<=ceil(t);e++)for(let t=floor(-a);t<=ceil(a);t++){if(c*c/d+t*t/h<1&&(i.setBlock(round(o+c),round(n+e),round(r+t),s),await sleep(10),To>l))return}}async function zo(e,t,a,s,o,n,r,i){let l=To,d=e*e,h=t*t,c=a*a,u=(e-1.5)*(e-1.5),p=(t-1.5)*(t-1.5),m=(a-1.5)*(a-1.5)
+for(let g=floor(-t);g<=ceil(t);g++)for(let t=floor(-e);t<=ceil(e);t++)for(let e=floor(-a);e<=ceil(a);e++){if(t*t/d+g*g/h+e*e/c<1&&t*t/u+g*g/p+e*e/m>=1&&(i.setBlock(round(o+t),round(n+g),round(r+e),s),await sleep(10),To>l))return}}async function Lo(e,t,a,s,o,n,r,i){let l=To,d=e*e,h=t*t,c=a*a
+for(let u=floor(-t);u<=ceil(t);u++)for(let t=floor(-e);t<=ceil(e);t++)for(let e=floor(-a);e<=ceil(a);e++){if(t*t/d+u*u/h+e*e/c<1&&(i.setBlock(round(o+t),round(n+u),round(r+e),s),await sleep(10),To>l))return}}function Io(e,t,a){if("@s"===e)return[t]
 if("@a"===e){return a.world.players.slice()}if("@e"===e)return[...a.world.entities.values()]
 if("@p"===e){let e,s=1/0
 for(let o of a.world.players){let a=dist3(t.x,t.y,t.z,o.x,o.y,o.z)
 a<s&&!o.hidden&&(s=a,e=o)}return e?[e]:[]}{let t=[]
 for(let s of a.world.players)s.username===e&&t.push(s)
-return t}}function Do(e,t,a=[],s="",o){if("literal"===e.type||"redirect"===e.type?s+=e.name+" ":"argument"===e.type&&(s+="&lt;"+e.name+(e.argType?": "+e.argType:"")+"&gt; "),2===o&&e.next.length+(e.func?1:0)>1)a.push(s+"...")
-else if("redirect"===e.type)s+="→ ",Do(t.commandNodes[e.redirect],t,a,s,o)
+return t}}function Ro(e,t,a=[],s="",o){if("literal"===e.type||"redirect"===e.type?s+=e.name+" ":"argument"===e.type&&(s+="&lt;"+e.name+(e.argType?": "+e.argType:"")+"&gt; "),2===o&&e.next.length+(e.func?1:0)>1)a.push(s+"...")
+else if("redirect"===e.type)s+="→ ",Ro(e.redirect,t,a,s,o)
 else{e.next.length&&!e.func||a.push(s)
-for(let n of e.next)Do(t.commandNodes[n],t,a,s,o?2:void 0)}return a}win.parseTarget=Ro
-class Oo{constructor(e,t,a,s,o,n,r,i){this.type=e,this.name=t,this.func=a||void 0,this.next=[],this.world=To,this.info=s||void 0,this.redirect=n||void 0,this.argType=o||void 0,this.anonymousFunc=r,this.id=To.commandNodes.length,this.noCheats=i||!1,To.commandNodes.push(this)}then(){for(let e of arguments)this.next.push(e.id)
-return this}static l(e,t,a,s,o){return new this("literal",e,t,a,null,null,s,o)}static a(e,t,a,s,o){return new this("argument",e,t,null,a,null,s,o)}static r(e,t){return new this("redirect",e,null,null,null,t.id)}}function Mo(e){let t,a,s,o,n
-To=e
-let r=new Oo("root").then(t=Oo.l("help",(t,a,s)=>{let o="\nMineKhan commands have a similar syntax to Bash.\nUse <span style='color:lightgreen;'>/? command_name</span> to get information about a command.\n\n<b>When typing a command:</b>\nPress tab to auto-complete commands. Press up and down arrow to select which one to auto-complete.\nPress the up or down arrow and press shift to go through the history.\n\n<b>Command syntax</b>\nThe capitalization of command names do not matter.\nBegin a command with a slash (/) (only required in chat).\nAfter, add the command name and arguments (the value).\nSpaces can be used to seperate values unless it is inside quotes.\nSurround a value with qoutes to make the spaces inside part of the value.\nYou can type multiple commands by separating each by a slash (/).\nType $ in front of a value to acess the variable with that name.\nExample: <span style='color:lightblue'>/var myMessage \"Hello\" /title $myMessage</span>\nComments starts with # and ends at the end of the line.\nAddition: +\nSubtraction: -\nMultiplication: *\nDivision: //\nExample: <span style='color:lightblue'>/teleport @p 100 5+8 60-4</span>\n<br><br>"
-return o+="List of commands:<br>",o+="<span style='color:lightblue'>"+Do(r,e).join("<br>")+"</span>",[o,""]},null,null,!0).then(Oo.a("help_with_name",(t,a,s)=>{let o
-for(let a of r.next)e.commandNodes[a].name.toLowerCase()===t.help_with_name.toLowerCase()&&(o=e.commandNodes[a])
+for(let n of e.next)Ro(n,t,a,s,o?2:void 0)}return a}win.parseTarget=Io
+class Do{constructor(e,t,a,s,o,n,r,i,l=null){this.type=e,this.name=t,this.func=a||void 0,this.next=[],this.world=l,this.info=s||void 0,this.redirect=n||void 0,this.argType=o||void 0,this.anonymousFunc=r,this.id=l?l.commandNodes.length:null,this.noCheats=i||!1,l&&l.commandNodes.push(this)}updateID(e){this.world=e
+for(let e of this.next)null===e.id&&e.updateID(this.world)
+this.id=e.commandNodes.length,e.commandNodes.push(this)}then(){for(let e of arguments)this.next.push(e),null===e.id&&this.world&&e.updateID(this.world)
+return this}static l(e,t,a,s,o){return new this("literal",e,t,a,null,null,s,o)}static a(e,t,a,s,o){return new this("argument",e,t,null,a,null,s,o)}static r(e,t){return new this("redirect",e,null,null,null,t)}}function Oo(e){let t,a,s,o,n,r=new Do("root",void 0,void 0,void 0,void 0,void 0,void 0,void 0,e).then(t=Do.l("help",(t,a,s)=>{let o="\nMineKhan commands have a similar syntax to Bash.\nUse <span style='color:lightgreen;'>/? command_name</span> to get information about a command.\n\n<b>When typing a command:</b>\nPress tab to auto-complete commands. Press up and down arrow to select which one to auto-complete.\nPress the up or down arrow and press shift to go through the history.\n\n<b>Command syntax</b>\nThe capitalization of command names do not matter.\nBegin a command with a slash (/) (only required in chat).\nAfter, add the command name and arguments (the value).\nSpaces can be used to seperate values unless it is inside quotes.\nSurround a value with qoutes to make the spaces inside part of the value.\nYou can type multiple commands by separating each by a slash (/).\nType $ in front of a value to acess the variable with that name.\nExample: <span style='color:lightblue'>/var myMessage \"Hello\" /title $myMessage</span>\nComments starts with # and ends at the end of the line.\nAddition: +\nSubtraction: -\nMultiplication: *\nDivision: //\nExample: <span style='color:lightblue'>/teleport @p 100 5+8 60-4</span>\n<br><br>"
+return o+="List of commands:<br>",o+="<span style='color:lightblue'>"+Ro(r,e).join("<br>")+"</span>",[o,""]},null,null,!0).then(Do.a("help_with_name",(t,a,s)=>{let o
+for(let e of r.next)e.name.toLowerCase()===t.help_with_name.toLowerCase()&&(o=e)
 if(o){let a="<h2 style='margin-bottom:0'>"+t.help_with_name+"</h2>"
-return a+=Do(o,e).join("<br>"),o.info&&(a+="<br>Description: "+o.info),[a,""]}return["There is no information for "+t.help_with_name,"error"]},null,null,!0)),Oo.r("?",t),Oo.l("echo",null,"Outputs data.").then(Oo.a("data",(e,t,a)=>[e.data+"",""],null,null,!0)),Oo.l("var",null,"Set a variable to a value. Value can be empty.").then(Oo.a("name").then(Oo.a("value",(e,t,a)=>{if(!e.name)return["Error: name required.","error"]
-a[e.name]=e.value},null,null,!0))),Oo.l("fromPlayer",(t,a,s)=>vo(a,e[a.dimension]),"Sets starting position to current position",!1),Oo.l("fillToPlayer",null,"Fills from starting position to current position").then(Oo.a("block_name",(t,a,s)=>{let o=ee[t.block_name]
+return a+=Ro(o,e).join("<br>"),o.info&&(a+="<br>Description: "+o.info),[a,""]}return["There is no information for "+t.help_with_name,"error"]},null,null,!0)),Do.r("?",t),Do.l("echo",null,"Outputs data.").then(Do.a("data",(e,t,a)=>[e.data+"",""],null,null,!0)),Do.l("var",null,"Set a variable to a value. Value can be empty.").then(Do.a("name").then(Do.a("value",(e,t,a)=>{if(!e.name)return["Error: name required.","error"]
+a[e.name]=e.value},null,null,!0))),Do.l("fromPlayer",(t,a,s)=>vo(a,e[a.dimension]),"Sets starting position to current position",!1),Do.l("fillToPlayer",null,"Fills from starting position to current position").then(Do.a("block_name",(t,a,s)=>{let o=ee[t.block_name]
 if(void 0===o)return["no block called "+t.block_name,"error"]
-t.block_name||(o=0),Bo(o,a,e[a.dimension])},"block",!1)),Oo.l("copyToPlayer",(t,a,s)=>So(a,e[a.dimension]),"Copys blocks from starting position to current position",!1),Oo.l("pasteAtPlayer",(t,a,s)=>xo(a,e[a.dimension]),"Pastes copied blocks at the current position",!1),Oo.l("replaceToPlayer",null,"Replace certain blocks from starting position to current position with a certain block").then(Oo.a("replace_what",null,"block").then(Oo.a("with_what",(t,a,s)=>{let o=ee[t.replace_what]
+t.block_name||(o=0),Bo(o,a,e[a.dimension])},"block",!1)),Do.l("copyToPlayer",(t,a,s)=>So(a,e[a.dimension]),"Copys blocks from starting position to current position",!1),Do.l("pasteAtPlayer",(t,a,s)=>xo(a,e[a.dimension]),"Pastes copied blocks at the current position",!1),Do.l("replaceToPlayer",null,"Replace certain blocks from starting position to current position with a certain block").then(Do.a("replace_what",null,"block").then(Do.a("with_what",(t,a,s)=>{let o=ee[t.replace_what]
 if(void 0===o)return["no block called "+t.replace_what,"error"]
 t.replace_what||(o=0)
 let n=ee[t.with_what]
 if(void 0===n)return["no block called "+t.with_what,"error"]
-t.with_what||(n=0),Po(o,n,a,e[a.dimension])},"block",!1))),Oo.l("cancelFrom","client","Delete starting position"),Oo.l("shape",null,"Creates a shape of certain shape.").then(Oo.l("sphere").then(Oo.a("width",null,"number").then(Oo.a("height",null,"number").then(Oo.a("depth",null,"number").then(Oo.a("block_name",(t,a)=>{let s=ee[t.block_name]
-return void 0===s?["no block called "+t.block_name,"error"]:(t.block_name||(s=0),Io(t.width||0,t.height||0,t.depth||0,s,a.x,a.y,a.z,e[a.dimension]))},"block").then(Oo.a("x",null,"number").then(Oo.a("y",null,"number").then(Oo.a("z",(t,a)=>{let s=ee[t.block_name]
-return t.block_name||(s=0),Io(t.width||0,t.height||0,t.depth||0,s,t.x,t.y,t.z,e[a.dimension])},"number")))))))),n=Oo.l("hollowSphere").then(Oo.a("width",null,"number").then(Oo.a("height",null,"number").then(Oo.a("depth",null,"number").then(Oo.a("block_name",(t,a)=>{let s=ee[t.block_name]
-return void 0===s?["no block called "+t.block_name,"error"]:(t.block_name||(s=0),Lo(t.width||0,t.height||0,t.depth||0,s,a.x,a.y,a.z,e[a.dimension]))},"block").then(Oo.a("x",null,"number").then(Oo.a("y",null,"number").then(Oo.a("z",(t,a)=>{let s=ee[t.block_name]
-return void 0===s?["no block called "+t.block_name,"error"]:(t.block_name||(s=0),Lo(t.width||0,t.height||0,t.depth||0,s,t.x,t.y,t.z,e[a.dimension]))},"number")))))))),Oo.l("cylinder").then(Oo.a("width",null,"number").then(Oo.a("height",null,"number").then(Oo.a("depth",null,"number").then(Oo.a("block_name",(t,a)=>{let s=ee[t.block_name]
-return void 0===s?["no block called "+t.block_name,"error"]:(t.block_name||(s=0),zo(t.width||0,t.height||0,t.depth||0,s,a.x,a.y,a.z,e[a.dimension]))},"block").then(Oo.a("x",null,"number").then(Oo.a("y",null,"number").then(Oo.a("z",(t,a)=>{let s=ee[t.block_name]
-return void 0===s?["no block called "+t.block_name,"error"]:(t.block_name||(s=0),zo(t.width||0,t.height||0,t.depth||0,s,t.x,t.y,t.z,e[a.dimension]))},"number")))))))),Oo.l("hollowCylinder").then(Oo.a("width",null,"number").then(Oo.a("height",null,"number").then(Oo.a("depth",null,"number").then(Oo.a("block_name",(t,a)=>{let s=ee[t.block_name]
-return void 0===s?["no block called "+t.block_name,"error"]:(t.block_name||(s=0),Co(t.width||0,t.height||0,t.depth||0,s,a.x,a.y,a.z,e[a.dimension]))},"block").then(Oo.a("x",null,"number").then(Oo.a("y",null,"number").then(Oo.a("z",(t,a)=>{let s=ee[t.block_name]
-return void 0===s?["no block called "+t.block_name,"error"]:(t.block_name||(s=0),Co(t.width||0,t.height||0,t.depth||0,s,t.x,t.y,t.z,e[a.dimension]))},"number"))))))))),Oo.r("sphereoid",n),Oo.l("cancelShape",()=>{No++},"Stop generating shapes currently being generated."),Oo.l("give",null,"Gives the target the the specified amount of specified blocks").then(Oo.a("target",null,"target").then(Oo.a("block_name",(t,a,s)=>{let o=ee[t.block_name]
+t.with_what||(n=0),Po(o,n,a,e[a.dimension])},"block",!1))),Do.l("cancelFrom","client","Delete starting position"),Do.l("shape",null,"Creates a shape of certain shape.").then(Do.l("sphere").then(Do.a("width",null,"number").then(Do.a("height",null,"number").then(Do.a("depth",null,"number").then(Do.a("block_name",(t,a)=>{let s=ee[t.block_name]
+return void 0===s?["no block called "+t.block_name,"error"]:(t.block_name||(s=0),Lo(t.width||0,t.height||0,t.depth||0,s,a.x,a.y,a.z,e[a.dimension]))},"block").then(Do.a("x",null,"number").then(Do.a("y",null,"number").then(Do.a("z",(t,a)=>{let s=ee[t.block_name]
+return t.block_name||(s=0),Lo(t.width||0,t.height||0,t.depth||0,s,t.x,t.y,t.z,e[a.dimension])},"number")))))))),n=Do.l("hollowSphere").then(Do.a("width",null,"number").then(Do.a("height",null,"number").then(Do.a("depth",null,"number").then(Do.a("block_name",(t,a)=>{let s=ee[t.block_name]
+return void 0===s?["no block called "+t.block_name,"error"]:(t.block_name||(s=0),zo(t.width||0,t.height||0,t.depth||0,s,a.x,a.y,a.z,e[a.dimension]))},"block").then(Do.a("x",null,"number").then(Do.a("y",null,"number").then(Do.a("z",(t,a)=>{let s=ee[t.block_name]
+return void 0===s?["no block called "+t.block_name,"error"]:(t.block_name||(s=0),zo(t.width||0,t.height||0,t.depth||0,s,t.x,t.y,t.z,e[a.dimension]))},"number")))))))),Do.l("cylinder").then(Do.a("width",null,"number").then(Do.a("height",null,"number").then(Do.a("depth",null,"number").then(Do.a("block_name",(t,a)=>{let s=ee[t.block_name]
+return void 0===s?["no block called "+t.block_name,"error"]:(t.block_name||(s=0),Co(t.width||0,t.height||0,t.depth||0,s,a.x,a.y,a.z,e[a.dimension]))},"block").then(Do.a("x",null,"number").then(Do.a("y",null,"number").then(Do.a("z",(t,a)=>{let s=ee[t.block_name]
+return void 0===s?["no block called "+t.block_name,"error"]:(t.block_name||(s=0),Co(t.width||0,t.height||0,t.depth||0,s,t.x,t.y,t.z,e[a.dimension]))},"number")))))))),Do.l("hollowCylinder").then(Do.a("width",null,"number").then(Do.a("height",null,"number").then(Do.a("depth",null,"number").then(Do.a("block_name",(t,a)=>{let s=ee[t.block_name]
+return void 0===s?["no block called "+t.block_name,"error"]:(t.block_name||(s=0),No(t.width||0,t.height||0,t.depth||0,s,a.x,a.y,a.z,e[a.dimension]))},"block").then(Do.a("x",null,"number").then(Do.a("y",null,"number").then(Do.a("z",(t,a)=>{let s=ee[t.block_name]
+return void 0===s?["no block called "+t.block_name,"error"]:(t.block_name||(s=0),No(t.width||0,t.height||0,t.depth||0,s,t.x,t.y,t.z,e[a.dimension]))},"number"))))))))),Do.r("sphereoid",n),Do.l("cancelShape",()=>{To++},"Stop generating shapes currently being generated."),Do.l("give",null,"Gives the target the the specified amount of specified blocks").then(Do.a("target",null,"target").then(Do.a("block_name",(t,a,s)=>{let o=ee[t.block_name]
 if(void 0===o)return["no block called "+t.block_name,"error"]
-let n=Ro(t.target,a,e[a.dimension])
+let n=Io(t.target,a,e[a.dimension])
 if(!n.length)return["No such target: "+t.target,"error"]
-for(let e of n)e.newInvItem&&e.newInvItem(o)},"block").then(Oo.a("amount",(t,a,s)=>{let o=ee[t.block_name]
+for(let e of n)e.newInvItem&&e.newInvItem(o)},"block").then(Do.a("amount",(t,a,s)=>{let o=ee[t.block_name]
 if(void 0===o)return["no block called "+t.block_name,"error"]
-let n=t.amount||1,r=Ro(t.target,a,e[a.dimension])
+let n=t.amount||1,r=Io(t.target,a,e[a.dimension])
 if(!r.length)return["No such target: "+t.target,"error"]
-for(let e of r)if(e.newInvItem)for(let t=0;t<n&&e.newInvItem(o);t++);},"number")))),Oo.l("kill").then(Oo.a("target",(t,a,s)=>{if(e.settings.killCmdOff)return["Kill command is disabled on this world.","error"]
+for(let e of r)if(e.newInvItem)for(let t=0;t<n&&e.newInvItem(o);t++);},"number")))),Do.l("kill").then(Do.a("target",(t,a,s)=>{if(e.settings.killCmdOff)return["Kill command is disabled on this world.","error"]
 t.target=t.target||"@s"
-let o=Ro(t.target,a,e[a.dimension])
+let o=Io(t.target,a,e[a.dimension])
 if(!o.length)return["No such target: "+t.target,"error"]
-for(let s of o)"Player"===s.type?(s.health=0,s.damage(1,a.username+" killed "+("@a"===t.target?"everyone":t.target)+" with the kill command.")):s.id&&e[s.dimension].deleteEntity(s.id)},"target").then(Oo.a("message",(t,a,s)=>{if(e.settings.killCmdOff)return["Kill command is disabled on this world.","error"]
+for(let s of o)"Player"===s.type?(s.health=0,s.damage(1,a.username+" killed "+("@a"===t.target?"everyone":t.target)+" with the kill command.")):s.id&&e[s.dimension].deleteEntity(s.id)},"target").then(Do.a("message",(t,a,s)=>{if(e.settings.killCmdOff)return["Kill command is disabled on this world.","error"]
 t.target=t.target||"@s"
-let o=Ro(t.target,a,e[a.dimension])
+let o=Io(t.target,a,e[a.dimension])
 if(!o.length)return["No such target: "+t.target,"error"]
-for(let a of o)"Player"===a.type?(a.health=0,a.damage(1,"kill: "+t.message)):a.id&&e[a.dimension].deleteEntity(a.id)}))),Oo.l("time",()=>[e.time+"",""],"mode can be: set, add. n is the time to set to. 1000 is a day. n an also be: day, night").then(Oo.l("set").then(Oo.a("time",t=>{e.time="day"===t.time?500:"night"===t.time?0:parseFloat(t.time)||0},"number")),Oo.l("add").then(Oo.a("amount",t=>{e.time+=parseFloat(t.amount)||0},"number"))),Oo.l("weather",null,"Set weather. May take a few moments to start.").then(Oo.l("clear",()=>{e.weather=""}),Oo.l("rain",()=>{e.weather="rain"}),Oo.l("snow",()=>{e.weather="snow"})),a=Oo.l("teleport",null,"Teleport certain player/self to location/entity/player").then(Oo.a("target",(t,a)=>{let s=Ro(t.target,a,e[a.dimension])[0]
+for(let a of o)"Player"===a.type?(a.health=0,a.damage(1,"kill: "+t.message)):a.id&&e[a.dimension].deleteEntity(a.id)}))),Do.l("time",()=>[e.time+"",""],"mode can be: set, add. n is the time to set to. 1000 is a day. n an also be: day, night").then(Do.l("set").then(Do.a("time",t=>{e.time="day"===t.time?500:"night"===t.time?0:parseFloat(t.time)||0},"number")),Do.l("add").then(Do.a("amount",t=>{e.time+=parseFloat(t.amount)||0},"number"))),Do.l("weather",null,"Set weather. May take a few moments to start.").then(Do.l("clear",()=>{e.weather=""}),Do.l("rain",()=>{e.weather="rain"}),Do.l("snow",()=>{e.weather="snow"})),a=Do.l("teleport",null,"Teleport certain player/self to location/entity/player").then(Do.a("target",(t,a)=>{let s=Io(t.target,a,e[a.dimension])[0]
 if(!s)return["No such target: "+t.target,"error"]
-a.tp&&a.tp(s.x,s.y,s.z,s.dimension)},"target").then(Oo.a("x",null,"x").then(Oo.a("y",null,"y").then(Oo.a("z",(t,a)=>{if(isNaN(t.x)||isNaN(t.y)||isNaN(t.z))return["x y z must be number","error"]
-let s=Ro(t.target,a,e[a.dimension])
-for(let e of s)e.tp&&e.tp(t.x,t.y,t.z)},"z"))),Oo.a("to_target",(t,a)=>{let s=Ro(t.target,a,e[a.dimension]),o=Ro(t.to_target,a,e[a.dimension])[0]
+a.tp&&a.tp(s.x,s.y,s.z,s.dimension)},"target").then(Do.a("x",null,"x").then(Do.a("y",null,"y").then(Do.a("z",(t,a)=>{if(isNaN(t.x)||isNaN(t.y)||isNaN(t.z))return["x y z must be number","error"]
+let s=Io(t.target,a,e[a.dimension])
+for(let e of s)e.tp&&e.tp(t.x,t.y,t.z)},"z"))),Do.a("to_target",(t,a)=>{let s=Io(t.target,a,e[a.dimension]),o=Io(t.to_target,a,e[a.dimension])[0]
 if(!o)return["No such target: "+t.to_target,"error"]
-for(let e of s)e.tp&&e.tp(o.x,o.y,o.z,o.dimension)},"target"))),Oo.r("tp",a),Oo.l("playSound",null,"Plays a sound. Volume should be a number from 0 to 1.").then(Oo.a("sound",(t,a,s)=>{e.sendAll({type:"playSound",data:t.sound,volume:1,pitch:1})},"sound").then(Oo.a("volume",(t,a,s)=>{e.sendAll({type:"playSound",data:t.sound,volume:parseFloat(t.volume),pitch:1})},"number").then(Oo.a("pitch",(t,a,s)=>{e.sendAll({type:"playSound",data:t.sound,volume:parseFloat(t.volume),pitch:parseFloat(t.pitch)})},"number")))),Oo.l("title",null,"Shows text on screen. fadeIn and fadeOut and stay are miliseconds.").then(Oo.a("text",t=>{e.sendAll({type:"title",data:t.text,fadeIn:500,fadeOut:1e3,stay:2e3})}).then(Oo.a("subtext",t=>{e.sendAll({type:"title",data:t.text,sub:t.subtext,fadeIn:500,fadeOut:1e3,stay:2e3})}).then(Oo.a("color",t=>{e.sendAll({type:"title",data:t.text,sub:t.subtext,color:t.color,fadeIn:500,fadeOut:1e3,stay:2e3})}).then(Oo.a("fadeIn",null,"number").then(Oo.a("fadeOut",null,"number").then(Oo.a("stay",t=>{e.sendAll({type:"title",data:t.text,sub:t.subtext,color:t.color,fadeIn:t.fadeIn,fadeOut:t.fadeOut,stay:t.stay})},"number"))))))),Oo.l("setBlock",null,"Set a block at specified position").then(Oo.a("x",null,"x").then(Oo.a("y",null,"y").then(Oo.a("z",null,"z").then(Oo.a("block",(t,a,s)=>{let o=ee[t.block]
+for(let e of s)e.tp&&e.tp(o.x,o.y,o.z,o.dimension)},"target"))),Do.r("tp",a),Do.l("playSound",null,"Plays a sound. Volume should be a number from 0 to 1.").then(Do.a("sound",(t,a,s)=>{e.sendAll({type:"playSound",data:t.sound,volume:1,pitch:1})},"sound").then(Do.a("volume",(t,a,s)=>{e.sendAll({type:"playSound",data:t.sound,volume:parseFloat(t.volume),pitch:1})},"number").then(Do.a("pitch",(t,a,s)=>{e.sendAll({type:"playSound",data:t.sound,volume:parseFloat(t.volume),pitch:parseFloat(t.pitch)})},"number")))),Do.l("title",null,"Shows text on screen. fadeIn and fadeOut and stay are miliseconds.").then(Do.a("text",t=>{e.sendAll({type:"title",data:t.text,fadeIn:500,fadeOut:1e3,stay:2e3})}).then(Do.a("subtext",t=>{e.sendAll({type:"title",data:t.text,sub:t.subtext,fadeIn:500,fadeOut:1e3,stay:2e3})}).then(Do.a("color",t=>{e.sendAll({type:"title",data:t.text,sub:t.subtext,color:t.color,fadeIn:500,fadeOut:1e3,stay:2e3})}).then(Do.a("fadeIn",null,"number").then(Do.a("fadeOut",null,"number").then(Do.a("stay",t=>{e.sendAll({type:"title",data:t.text,sub:t.subtext,color:t.color,fadeIn:t.fadeIn,fadeOut:t.fadeOut,stay:t.stay})},"number"))))))),Do.l("setBlock",null,"Set a block at specified position").then(Do.a("x",null,"x").then(Do.a("y",null,"y").then(Do.a("z",null,"z").then(Do.a("block",(t,a,s)=>{let o=ee[t.block]
 if(void 0===o&&(o=parseInt(t.block)),!$[o])return["No such block "+o,"error"]
-e[a.dimension].setBlock(t.x,t.y,t.z,o)},"block"))))),Oo.l("getBlock",null,"Gets a block at the specified position and sets a variable called block_name.").then(Oo.a("x",null,"x").then(Oo.a("y",null,"y").then(Oo.a("z",(t,a,s)=>{s.block_name=$[e[a.dimension].getBlock(t.x,t.y,t.z,a.dimension)].name},"z")))),Oo.l("getPos",null,"Gets position of specified target and sets target_x, target_y, target_z, target_dimension, target_name. Target can be @s, @p, or a username.").then(Oo.a("target",(t,a,s)=>{t.target=t.target||"@s"
-let o=Ro(t.target,a,e[a.dimension])
+e[a.dimension].setBlock(t.x,t.y,t.z,o)},"block"))))),Do.l("getBlock",null,"Gets a block at the specified position and sets a variable called block_name.").then(Do.a("x",null,"x").then(Do.a("y",null,"y").then(Do.a("z",(t,a,s)=>{s.block_name=$[e[a.dimension].getBlock(t.x,t.y,t.z,a.dimension)].name},"z")))),Do.l("getPos",null,"Gets position of specified target and sets target_x, target_y, target_z, target_dimension, target_name. Target can be @s, @p, or a username.").then(Do.a("target",(t,a,s)=>{t.target=t.target||"@s"
+let o=Io(t.target,a,e[a.dimension])
 if(!o.length)return["No such target: "+t.target,"error"]
 let n=o[0]
-s.target_x=n.x,s.target_y=n.y,s.target_z=n.z,s.target_dimension=n.dimension,s.target_name=n.username||n.name},"target")),Oo.l("wait",null,"Wait for certain amount of milliseconds.").then(Oo.a("time",e=>sleep(e.time),"number",null,!0)),Oo.l("seed",()=>[e.worldSeed+"",""],null,null,!0),Oo.l("effect",null,"Start a effect on target. time is in seconds. level should be more than zero.").then(Oo.a("target",null,"target").then(Oo.a("name").then(Oo.a("time",null,"number").then(Oo.a("level",(t,a,s)=>{let o=Ro(t.target,a,e[a.dimension])
+s.target_x=n.x,s.target_y=n.y,s.target_z=n.z,s.target_dimension=n.dimension,s.target_name=n.username||n.name},"target")),Do.l("wait",null,"Wait for certain amount of milliseconds.").then(Do.a("time",e=>sleep(e.time),"number",null,!0)),Do.l("seed",()=>[e.worldSeed+"",""],null,null,!0),Do.l("effect",null,"Start a effect on target. time is in seconds. level should be more than zero.").then(Do.a("target",null,"target").then(Do.a("name").then(Do.a("time",null,"number").then(Do.a("level",(t,a,s)=>{let o=Io(t.target,a,e[a.dimension])
 if(!o.length)return["No such target: "+t.target,"error"]
 let n=parseFloat(t.time),r=parseFloat(t.level)
-for(let e of o)e.applyEffect&&e.applyEffect(t.name,r,n,!0)},"number").then(Oo.a("hide_particles",(t,a,s)=>{let o=Ro(t.target,a,e[a.dimension])
+for(let e of o)e.applyEffect&&e.applyEffect(t.name,r,n,!0)},"number").then(Do.a("hide_particles",(t,a,s)=>{let o=Io(t.target,a,e[a.dimension])
 if(!o.length)return["No such target: "+t.target,"error"]
 let n=parseFloat(t.time),r=parseFloat(t.level),i=t.hide_particles
-for(let e of o)e.applyEffect&&e.applyEffect(t.name,r,n,i)},"boolean")))))),s=Oo.l("gameMode",null,"Set game mode.",null,!0).then(Oo.a("mode",(t,a)=>{let s=t.mode
+for(let e of o)e.applyEffect&&e.applyEffect(t.name,r,n,i)},"boolean")))))),s=Do.l("gameMode",null,"Set game mode.",null,!0).then(Do.a("mode",(t,a)=>{let s=t.mode
 if("creative"===s||"c"===s)a.gameMode="creative"
 else if("survival"===s||"s"===s)a.gameMode="survival"
 else{if("spectator"!==s&&"l"!==s)return["Game mode doesn't exsist: "+s,"error"]
-a.gameMode="spectator",a.riding=null}e.sendPlayer({type:"gameMode",gameMode:a.gameMode},a.id)},"gameMode",!1),Oo.a("target",null,"target").then(Oo.a("mode",(t,a)=>{let s=Ro(t.target,a,e[a.dimension])
+a.gameMode="spectator",a.riding=null}e.sendPlayer({type:"gameMode",gameMode:a.gameMode},a.id)},"gameMode",!1),Do.a("target",null,"target").then(Do.a("mode",(t,a)=>{let s=Io(t.target,a,e[a.dimension])
 for(let a of s){let s=t.mode
 if("creative"===s||"c"===s)a.gameMode="creative"
 else if("survival"===s||"s"===s)a.gameMode="survival"
 else{if("spectator"!==s&&"l"!==s)return["Game mode doesn't exsist: "+s,"error"]
-a.gameMode="spectator",a.riding=null}e.sendPlayer({type:"gameMode",gameMode:a.gameMode},a.id)}},"gameMode").then(Oo.a("cheats",(t,a)=>{let s=Ro(t.target,a,e[a.dimension])
+a.gameMode="spectator",a.riding=null}e.sendPlayer({type:"gameMode",gameMode:a.gameMode},a.id)}},"gameMode").then(Do.a("cheats",(t,a)=>{let s=Io(t.target,a,e[a.dimension])
 for(let a of s){let s=t.mode
 if("creative"===s||"c"===s)a.gameMode="creative"
 else if("survival"===s||"s"===s)a.gameMode="survival"
 else{if("spectator"!==s&&"l"!==s)return["Game mode doesn't exsist: "+s,"error"]
-a.gameMode="spectator",a.riding=null}a.cheats=!!t.cheats,e.sendPlayer({type:"gameMode",gameMode:a.gameMode},a.id)}},"boolean")))),Oo.r("gm",s),Oo.l("playMusic",null,"Play music from a URL. It is synced for everyone. Duration is in seconds.",null,!0).then(Oo.a("url",(t,a)=>{e.playMusic(t.url)}).then(Oo.a("duration",(t,a)=>{e.playMusic(t.url,t.duration)}).then(Oo.a("volume",(t,a)=>{e.playMusic(t.url,t.duration,+t.volume)}).then(Oo.a("pitch",(t,a)=>{e.playMusic(t.url,t.duration,+t.volume,+t.pitch)}))))),Oo.l("stopMusic",(t,a)=>{for(let[t,a]of e.music)e.stopMusic(t)},"Stops all music."),Oo.l("clear","client","Clear messages",null,!0),Oo.l("clearHistory","client","Clears chat history and input history.",null,!0),o=Oo.l("spectatePlayer",null,"Spectate a player. If remote_control is set to true and you are the host or certain people, remote control will be enabled.").then(Oo.a("username",(t,a)=>{let s=Ja(t.username,e[a.dimension])
+a.gameMode="spectator",a.riding=null}a.cheats=!!t.cheats,e.sendPlayer({type:"gameMode",gameMode:a.gameMode},a.id)}},"boolean")))),Do.r("gm",s),Do.l("playMusic",null,"Play music from a URL. It is synced for everyone. Duration is in seconds.",null,!0).then(Do.a("url",(t,a)=>{e.playMusic(t.url)}).then(Do.a("duration",(t,a)=>{e.playMusic(t.url,t.duration)}).then(Do.a("volume",(t,a)=>{e.playMusic(t.url,t.duration,+t.volume)}).then(Do.a("pitch",(t,a)=>{e.playMusic(t.url,t.duration,+t.volume,+t.pitch)}))))),Do.l("stopMusic",(t,a)=>{for(let[t,a]of e.music)e.stopMusic(t)},"Stops all music."),Do.l("clear","client","Clear messages",null,!0),Do.l("clearHistory","client","Clears chat history and input history.",null,!0),o=Do.l("spectatePlayer",null,"Spectate a player. If remote_control is set to true and you are the host or certain people, remote control will be enabled.").then(Do.a("username",(t,a)=>{let s=Ja(t.username,e[a.dimension])
 if(!s)return["Player doesn't exist: "+t.username,"error"]
-a.gameMode="spectator",a.riding=null,e.sendPlayer({type:"gameMode",gameMode:a.gameMode,spectating:s.id,spectateRemoteControl:!1},a.id)},"target").then(Oo.a("remoteControl",(t,a)=>{let s=Ja(t.username,e[a.dimension])
+a.gameMode="spectator",a.riding=null,e.sendPlayer({type:"gameMode",gameMode:a.gameMode,spectating:s.id,spectateRemoteControl:!1},a.id)},"target").then(Do.a("remoteControl",(t,a)=>{let s=Ja(t.username,e[a.dimension])
 if(!s)return["Player doesn't exist: "+t.username,"error"]
-a.gameMode="spectator",a.riding=null,t.remoteControl&&(a.spectateRemoteControl=!0),e.sendPlayer({type:"gameMode",gameMode:a.gameMode,spectating:s.id,spectateRemoteControl:!!t.remoteControl},a.id)},"boolean"))),Oo.r("sp",o),Oo.l("reloadChunks","client","Reload chunks. May cause freezing.",null,!0),Oo.l("ban",null,"Bans a player. They cannot rejoin the world. Reason is the reason why you banned them.").then(Oo.a("ban_username","client",null,null,!0).then(Oo.a("ban_reason","client",null,null,!0))),Oo.l("unban").then(Oo.a("unban_username","client",null,null,!0)),Oo.l("whitelist",null,"Allow certain people to join. Must be enabled to work.").then(Oo.a("whitelist_action","client",null,null,!0).then(Oo.a("whitelist_username","client",null,null,!0))),Oo.l("online","client","Lists people that are in here.",null,!0),Oo.l("sendEval",null,"Send javascript to players. Can only be used by certain people. Target can be: username, @a, @A. If target isn't specified, it sends it to all players except you. If target is @A, it send to everyone including you.").then(Oo.a("target",null,"target").then(Oo.a("sendEval_data","client"))),Oo.l("mod",()=>{if(e.mod)return["<pre style='color:pink'>"+e.mod.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/§/g,"&sect;"),""]
+a.gameMode="spectator",a.riding=null,t.remoteControl&&(a.spectateRemoteControl=!0),e.sendPlayer({type:"gameMode",gameMode:a.gameMode,spectating:s.id,spectateRemoteControl:!!t.remoteControl},a.id)},"boolean"))),Do.r("sp",o),Do.l("reloadChunks","client","Reload chunks. May cause freezing.",null,!0),Do.l("ban",null,"Bans a player. They cannot rejoin the world. Reason is the reason why you banned them.").then(Do.a("ban_username","client",null,null,!0).then(Do.a("ban_reason","client",null,null,!0))),Do.l("unban").then(Do.a("unban_username","client",null,null,!0)),Do.l("whitelist",null,"Allow certain people to join. Must be enabled to work.").then(Do.a("whitelist_action","client",null,null,!0).then(Do.a("whitelist_username","client",null,null,!0))),Do.l("online","client","Lists people that are in here.",null,!0),Do.l("sendEval",null,"Send javascript to players. Can only be used by certain people. Target can be: username, @a, @A. If target isn't specified, it sends it to all players except you. If target is @A, it send to everyone including you.").then(Do.a("target",null,"target").then(Do.a("sendEval_data","client"))),Do.l("mod",()=>{if(e.mod)return["<pre style='color:pink'>"+e.mod.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/§/g,"&sect;"),""]
 {let t=""
 for(let a in e.eventListeners)for(let s of e.eventListeners[a])t+="<h3>event: "+a+"</h3><pre style='color:pink'>"+s+"</pre>"
 return[t||"None",""]}},null,null,!0))
-return r}win.CommandNode=Oo,win.initDefaultCommands=Mo}const{initDefaultCommands:$t}=win,Kt=/\p{L}|\p{N}|\?|_|@|\./u,ea=/[^\S\n]/
+return r}win.CommandNode=Do,win.initDefaultCommands=Oo}const{initDefaultCommands:$t}=win,Kt=/\p{L}|\p{N}|\?|_|@|\./u,ea=/[^\S\n]/
 class ta{constructor(e,t,a=[]){if(this.str=e,this.idx=0,this.tokenStart=0,this.prevTokenEnd=0,this.prevTokenStart=0,this.tokens=a,!a.length){let t=0,s=0,o=0
 e:for(;t<e.length;){s=t
 let n=e[t]
@@ -7027,33 +7053,33 @@ a.push("string",s)}}}o=t,a.push(s,o)}a.push("end",null,t,e.length)}t||this.read(
 throw"§cSyntax error: Unexpected "+this.nextTokenType+", Expected: "+Array.prototype.join.call(arguments," ")}let e=this.tokens[this.idx+1]
 return this.prevTokenStart=this.tokens[this.idx+2],this.prevTokenEnd=this.tokens[this.idx+3],this.idx===this.tokens.length-1||(this.idx+=4,this.nextTokenType=this.tokens[this.idx],this.nextTokenData=this.tokens[this.idx+1],this.tokenStart=this.tokens[this.idx+2]),e}get stackEnd(){return"/"===this.nextTokenType||"end"===this.nextTokenType||"\n"===this.nextTokenType}get stackEndNoSpace(){return("/"===this.nextTokenType||"end"===this.nextTokenType||"\n"===this.nextTokenType)&&this.prevTokenEnd===this.tokenStart}clone(){let e=new this.constructor(this.str,!0,this.tokens)
 return e.idx=this.idx,e.nextTokenType=this.nextTokenType,e.nextTokenData=this.nextTokenData,e.tokenStart=this.tokenStart,e.prevTokenEnd=this.prevTokenEnd,e.prevTokenStart=this.prevTokenStart,e}goTo(e){this.idx=e.idx,this.nextTokenType=e.nextTokenType,this.nextTokenData=e.nextTokenData,this.tokenStart=e.tokenStart,this.prevTokenEnd=e.prevTokenEnd,this.prevTokenStart=e.prevTokenStart}nextIs(e,t){return this.nextTokenType===e&&(!this.nextTokenData||this.nextTokenData===t)}}win.CommandReader=ta
-{function Ao(e){let t=["all"]
+{function Mo(e){let t=["all"]
 for(;"end"!==e.nextTokenType;){for(;"\n"===e.nextTokenType;)e.read("\n")
 "/"===e.nextTokenType&&e.read("/")
 let a=["cmd"]
-for(;!e.stackEnd;){let t=Wo(e)
-a.push(t)}e.stackEndNoSpace?a.stackEndNoSpace=!0:a.nextTokenStart=e.tokenStart,a.length>1&&t.push(a)}return t}function Wo(e){let t=Fo(e)
+for(;!e.stackEnd;){let t=Ao(e)
+a.push(t)}e.stackEndNoSpace?a.stackEndNoSpace=!0:a.nextTokenStart=e.tokenStart,a.length>1&&t.push(a)}return t}function Ao(e){let t=Wo(e)
 for(;"+"===e.nextTokenType||"-"===e.nextTokenType;){let a=e.nextTokenType
 e.read()
 let s=e.prevTokenStart,o=e.prevTokenEnd
-t=[a,t,Fo(e)],t.start=s,t.end=o}return t}function Fo(e){let t=Go(e)
+t=[a,t,Wo(e)],t.start=s,t.end=o}return t}function Wo(e){let t=Fo(e)
 for(;"*"===e.nextTokenType||"//"===e.nextTokenType;){let a=e.nextTokenType
 e.read()
 let s=e.prevTokenStart,o=e.prevTokenEnd
-t=[a,t,Go(e)],t.start=s,t.end=o}return t}function Go(e){let t,a=e.tokenStart
+t=[a,t,Fo(e)],t.start=s,t.end=o}return t}function Fo(e){let t,a=e.tokenStart
 if("$"===e.nextTokenType)e.read("$"),t=["get",e.read("string")]
-else if("("===e.nextTokenType)e.read(),t=Wo(e),e.read(")")
+else if("("===e.nextTokenType)e.read(),t=Ao(e),e.read(")")
 else if("~"===e.nextTokenType)e.read(),t=["~"]
 else{let a=e.read("string")
-isNaN(a)||a!==a.trim()?"true"===a?a=!0:"false"===a&&(a=!1):a=+a,t=["string",a]}return t.start=a,t.end=e.prevTokenEnd,t}function Eo(e,t){return Ao(new ta(e))}win.parseCmd=Eo}const{parseCmd:aa}=win
+isNaN(a)||a!==a.trim()?"true"===a?a=!0:"false"===a&&(a=!1):a=+a,t=["string",a]}return t.start=a,t.end=e.prevTokenEnd,t}function Go(e,t){return Mo(new ta(e))}win.parseCmd=Go}const{parseCmd:aa}=win
 async function sa(e,t,a,s=!1,o=emptyFunc,n=!0){let r,i=[],l=[],d={}
 try{r=aa(e,a),await na(r,t,d,l,i,a,s,o,n)}catch(t){if("string"==typeof t)return l.push(t,"error"),i.push(...l),o(i,l)
-throw t instanceof Error&&(t.message+="\nrunning command: "+e),t}return i.push(...l),o(i,l)}function oa(e,t,a,s,o){if("redirect"===t.type&&(t=e[t.redirect]),!t.next.length)throw"§cError: No more nodes after "+t.name
+throw t instanceof Error&&(t.message+="\nrunning command: "+e),t}return i.push(...l),o(i,l)}function oa(e,t,a,s,o){if("redirect"===t.type&&(t=t.redirect),!t.next.length)throw"§cError: No more nodes after "+t.name
 let n
-for(let r of t.next){let t,i=e[r]
-if("literal"===i.type||"redirect"===i.type){if("string"!==a[s][0]||(a[s][1]+"").toLowerCase()!==i.name.toLowerCase())continue}else"argument"===i.type&&(o[i.name]=a[s],"object"==typeof o[i.name]&&(o[i.name].argType=i.argType))
-if(s===a.length-1){if(t="redirect"===i.type?e[i.redirect]:i,!t.func){n="§cError: Incomplete command at "+i.name
-continue}}else try{t=oa(e,i,a,s+1,o)}catch(e){n=e}if(void 0!==t)return t}throw n||(t.name?"§cError: '"+a[s][1]+"' does not go after "+t.name:"§cError: No such command called "+a[s][1])}async function na(e,t,a,s,o,n,r,i,l,d=null){const h=e[0]
+for(let r of t.next){if("literal"===r.type||"redirect"===r.type){if("string"!==a[s][0]||(a[s][1]+"").toLowerCase()!==r.name.toLowerCase())continue}else"argument"===r.type&&(o[r.name]=a[s],"object"==typeof o[r.name]&&(o[r.name].argType=r.argType))
+let t
+if(s===a.length-1){if(t="redirect"===r.type?r.redirect:r,!t.func){n="§cError: Incomplete command at "+r.name
+continue}}else try{t=oa(e,r,a,s+1,o)}catch(e){n=e}if(void 0!==t)return t}throw n||(t.name?"§cError: '"+a[s][1]+"' does not go after "+t.name:"§cError: No such command called "+a[s][1])}async function na(e,t,a,s,o,n,r,i,l,d=null){const h=e[0]
 if("cmd"===h){let d={},h=oa(n.commandNodes,n.commandNodes[0],e,1,d)
 if(!l&&!h.noCheats)throw"§cError: Command requires cheats"
 for(let e in d)d[e]=await na(d[e],t,a,s,o,n,r,i,l,d[e].argType)
@@ -7571,8 +7597,8 @@ constructor(e,t,a){super(e,t,a,0,0,0,0,0,.75,3,.75,null,null,null,3e5)
 this.offsetY=.8125,this.addPart("rightLeg",null,null,-.125,-.375,0,1,1,1,0,0),this.addPart("leftLeg",null,null,.125,-.375,0,1,1,1,0,0),this.addPart("rightArm",null,null,-.25,.375,0,1,1,1,0,0),this.addPart("leftArm",null,null,.25,.375,0,1,1,1,0,0),this.addPart("head",null,null,0,.625,0,1,1,1,0,0),this.health=40,this.hostile=!0,this.minFollowDist=1,this.maxFollowDist=16,this.detectionDist=16,this.attackStrength=7,this.maxAttackCooldown=20}killMessage(e){return e+" died from Enderman."}update(){this.mobUpdate(Ls),this.wet&&Ls-this.lastBlockDamage>1e3&&(this.lastBlockDamage=Ls,this.damage(1))}},ha[ha.length]=class extends ua{static name2="TextDisplay"
 constructor(e,t,a,s,o,n,r,i){super(e,t,a,0,0,0,0,0,o=o||.5,o,o,null,null,0,0),this.gravityStength=0,this.setText(s),this.color=n||[1,1,1],this.background=r||[0,0,0,0],this.glow=i||!1,this.size=o}setText(e){this.text=e}update(){this.lastUpdate=Ls,this.previousX=this.x,this.previousY=this.y,this.previousZ=this.z}}
 let xa=["Item","BlockEntity","PrimedTNT","PrimedSuperTNT","PrimedUltraTNT","PrimedUnTNT","MovingBlock","EnderPearl","Snowball","Egg","SlingshotShot","Arrow","Sign","ItemFrame","ExperienceOrb","Cow","Pig","Creeper","Sheep","Chicken","Zombie","Skeleton","Spider","EnderDragon","BlockParticle","PoofParticle","FallingDustParticle","RedstoneParticle","ShockwaveParticle","SmokeParticle","NoteParticle","GlintParticle","FlameParticle","LavaParticle","DripParticle","SplashParticle","Spark","TextDisplay","Wolf","HeartParticle","Blaze","SmallFireball","BlockDisplay","BeaconBeam","Enderman","Minecart"],Pa=ha.slice()
-for(let _o=0;_o<ha.length;_o++)ca[ha[_o].name2]=_o
-for(let qo=0;qo<xa.length;qo++)void 0!==ca[xa[qo]]?(ha[qo]=Pa[ca[xa[qo]]],ha[qo].prototype.entId=qo,ha[qo].prototype.type=ha[qo].name2,ca[ha[qo].name2]=qo):(delete ha[qo],delete ca[xa[qo]])
+for(let Eo=0;Eo<ha.length;Eo++)ca[ha[Eo].name2]=Eo
+for(let _o=0;_o<xa.length;_o++)void 0!==ca[xa[_o]]?(ha[_o]=Pa[ca[xa[_o]]],ha[_o].prototype.entId=_o,ha[_o].prototype.type=ha[_o].name2,ca[ha[_o].name2]=_o):(delete ha[_o],delete ca[xa[_o]])
 win.serverEntities=ha,win.serverEntityIds=ca,console.log(ha.length,"entities and particles on server side")
 class Ta{constructor(e){this.world=e,this.seedSet=!1,this.seed=0,this.reset()}reset(){this.size=600,this.diagonalNeighbors=!0,this.grid=[],this.vertex=[],this.river=[],this.precip=[],this.biome=[],this.biomeBlend=[],this.highestPoint=[0,0],this.updates=[],this.stage=0,this.changes=0,this.rivers=0,this.h=0,this.X=0}GetVertex(e,t){return e<0||e>=this.size||t<0||t>=this.size?0:this.vertex[e+t*this.size]}GetHeight(e,t){return e=.5*(e+this.size/2),t=.5*(t+this.size/2),e<0||e>=this.size||t<0||t>=this.size?5:Math.round(.5*(this.GetVertex(Math.floor(e),Math.floor(t))+this.GetVertex(Math.floor(e+.5),Math.floor(t))+this.GetVertex(Math.floor(e),Math.floor(t+.5))+this.GetVertex(Math.floor(e+.5),Math.floor(t+.5)))+5)}GetWater(e,t){return e<0||e>=this.size||t<0||t>=this.size||-15099421===this.GetBiome(e,t)||-16479791===this.GetBiome(e,t)?1:Math.sqrt(this.river[e+t*this.size])}GetWaterDepth(e,t){if(e=.5*(e+this.size/2),t=.5*(t+this.size/2),e<0||e>=this.size||t<0||t>=this.size)return 1
 var a=0
@@ -8428,7 +8454,8 @@ s+=22,s+=e[1].length*(a+u),e[2]=a}s+=l.length*(9+u)}s<p&&(p=s,o=i,n=l,h=t),await
 for(let[e,t,a]of o){d.add(e,9).add(t.length,9).add(a,4)
 for(let[e,s]of t)d.add(e-1,a).add(c[s],u)}for(let[e,t]of n)d.add(e,9).add(c[t],u)
 if(d.add(l[e]||0,9),l[e])for(let t in i[e]){let a=i[e][t]
-d.add(t,9),"number"==typeof a?(d.add(0,1),d.add(a,32)):(d.add(1,1),d.addString(a,16))}await U()}return d.array}unload(){let e=this,t=new qe,a=new Set,s={},o={},n={}
+d.add(t,9),"number"==typeof a?(d.add(0,1),d.add(a,32)):(d.add(1,1),d.addString(a,16))}await U()}return d.array}unload(){if(!this.loaded)return
+let e=this,t=new qe,a=new Set,s={},o={},n={}
 if(e.edited)for(let t=0;t<e.sections.length;t++){const r=e.sections[t],i=e.cleanSections[t],l=r.blocks,d=r.tags
 if(!r.edited)continue
 let h=!1
@@ -8555,9 +8582,9 @@ t+=t<0?e+1:0,m[e]=k[t],g[e]=m[e]%24*3,k[t]=k[e]}),n=void 0,i=void 0,l=void 0,fun
 for(var C,z=p.get(P-T+1|x-P+1<<1|x-T+1<<2|N<<3|N+T<<5|N+P<<7|N+x<<9),L=0;void 0!==z;){const e=v+z.dx,t=B+z.dy,a=S+z.dz
 let s=2-e*e-t*t-a*a
 s>0&&(C=i[(l[f+z.xsb&255]+(w+z.ysb)&255)+(y+z.zsb)&255],s*=s,L+=s*s*(d[C++]*e+d[C++]*t+d[C]*a)),z=z.next}return L*a+.5}}win.PerlinNoise=ps
-{let Ho=[],jo=3.5,Uo=jo*jo
-for(let Yo=-jo;Yo<=jo;Yo++)for(let Vo=-jo;Vo<=jo;Vo++)for(let Xo=-jo;Xo<=jo;Xo++)Yo*Yo+Vo*Vo+Xo*Xo<Uo&&Ho.push(0|Yo,0|Vo,0|Xo)
-us=new Int8Array(Ho)}function gs(e,t,a,s){let o=.02,n=.0055
+{let qo=[],Ho=3.5,jo=Ho*Ho
+for(let Uo=-Ho;Uo<=Ho;Uo++)for(let Yo=-Ho;Yo<=Ho;Yo++)for(let Vo=-Ho;Vo<=Ho;Vo++)Uo*Uo+Yo*Yo+Vo*Vo<jo&&qo.push(0|Uo,0|Yo,0|Vo)
+us=new Int8Array(qo)}function gs(e,t,a,s){let o=.02,n=.0055
 return abs(.5-s.world.caveNoise(e*o,t*o,a*o))<n&&abs(.5-s.world.caveNoise(t*o,a*o,e*o))<n}class ks{constructor(e,t,a){this.x=e,this.y=t,this.z=a}set(e,t,a){void 0===t?(this.x=e.x,this.y=e.y,this.z=e.z):(this.x=e,this.y=t,this.z=a)}normalize(){let e=Math.sqrt(this.x*this.x+this.y*this.y+this.z*this.z)
 this.x/=e,this.y/=e,this.z/=e}add(e,t,a){void 0===t?(this.x+=e.x,this.y+=e.y,this.z+=e.z):(this.x+=e,this.y+=t,this.z+=a)}mult(e){this.x*=e,this.y*=e,this.z*=e}mag(){return Math.sqrt(this.x*this.x+this.y*this.y+this.z*this.z)}magSquared(){return this.x*this.x+this.y*this.y+this.z*this.z}crossProduct(e,t,a,s){return s.x=this.y*a-this.z*t,s.y=this.z*e-this.x*a,s.z=this.x*t-this.y*e,s}crossProductVector(e){this.set(this.y*e.z-this.z*e.y,this.z*e.x-this.x*e.z,this.x*e.y-this.y*e.x)}product(e,t,a,s){return s.x=this.x*e,s.y=this.y*t,s.z=this.z*a,s}}win.PVector=ks
 let fs=new ks,ws=new ks,ys=new ks,bs=new ks
@@ -8931,7 +8958,7 @@ if(t.amount>0){let e=i.direction
 i.world.addItem(i.x,i.y,i.z,e.x/4,e.y/4,e.z/4,t,!1,i.id)}}}i.loadSave=async()=>{await Promise.all(l.loadPromises),i.cheats=l.cheats,i.gameMode=l.gameMode,i.setDefaults(),i.world=l[i.dimension]
 let t=l.playersInv[s?":host":a]
 if(t){let e=t.version&&Qt("1.1.0",t.version.replace(/(Alpha|Beta) /,""))
-if("string"==typeof t.data&&(t.data=atoarr(t.data)),t.data&&t.data.length&&i.load(t.data,l),"string"==typeof t.inv&&(t.inv.includes(",")?this.loadOldInv(t.inv,i):t.inv=atoarr(t.inv)),"string"==typeof t.survivStr&&(t.survivStr.includes(",")?this.loadOldSurvivStr(t.survivStr,i):t.survivStr=atoarr(t.survivStr)),t.survivStr&&t.survivStr.length&&"string"!=typeof t.survivStr)try{l.loadSurvivStr(new je(t.survivStr),e,i)}catch(e){console.error(e),i.cheats=l.cheats,i.gameMode=l.gameMode,i.spawnPoint=null,i.setDefaults(),i.world=l[i.dimension]}void 0!==t.x&&(i.x=t.x,i.y=t.y,i.z=t.z,delete t.x,delete t.y,delete t.z),t.inv&&t.inv.length&&"string"!=typeof t.inv&&l.loadInv(new je(t.inv),i,e)}i.connected=!0,i.connection.send({type:"tp",x:i.x,y:i.y,z:i.z,dimension:i.dimension}),e.send({type:"loadSave",name:l.name,id:l.id,inv:t,activeResourcePacks:l.activeResourcePacks,x:0,y:0,z:0,version:l.version,weather:l.weather,time:l.time,gameMode:i.gameMode,cheats:i.cheats,hotbarSlot:i.inventory.hotbarSlot,flying:i.flying,achievments:i.achievments,saveId:l.saveId,supportsDelta:!0}),e.send({type:"serverCmds",data:l.commandNodes.map(e=>({type:e.type,name:e.name,id:e.id,next:e.next,redirect:e.redirect,info:e.info,argType:e.argType,func:Boolean(e.func||e.anonymousFunc),noCheats:e.noCheats}))}),i.sendHealth(),i.setRot(i.rx,i.ry,i.bodyRot,!0),i.sendEffects()
+if("string"==typeof t.data&&(t.data=atoarr(t.data)),t.data&&t.data.length&&i.load(t.data,l),"string"==typeof t.inv&&(t.inv.includes(",")?this.loadOldInv(t.inv,i):t.inv=atoarr(t.inv)),"string"==typeof t.survivStr&&(t.survivStr.includes(",")?this.loadOldSurvivStr(t.survivStr,i):t.survivStr=atoarr(t.survivStr)),t.survivStr&&t.survivStr.length&&"string"!=typeof t.survivStr)try{l.loadSurvivStr(new je(t.survivStr),e,i)}catch(e){console.error(e),i.cheats=l.cheats,i.gameMode=l.gameMode,i.spawnPoint=null,i.setDefaults(),i.world=l[i.dimension]}void 0!==t.x&&(i.x=t.x,i.y=t.y,i.z=t.z,delete t.x,delete t.y,delete t.z),t.inv&&t.inv.length&&"string"!=typeof t.inv&&l.loadInv(new je(t.inv),i,e)}i.connected=!0,i.connection.send({type:"tp",x:i.x,y:i.y,z:i.z,dimension:i.dimension}),e.send({type:"loadSave",name:l.name,id:l.id,inv:t,activeResourcePacks:l.activeResourcePacks,x:0,y:0,z:0,version:l.version,weather:l.weather,time:l.time,gameMode:i.gameMode,cheats:i.cheats,hotbarSlot:i.inventory.hotbarSlot,flying:i.flying,achievments:i.achievments,saveId:l.saveId,supportsDelta:!0}),e.send({type:"serverCmds",data:l.commandNodes.map(e=>({type:e.type,name:e.name,id:e.id,next:e.next.map(e=>e.id),redirect:e.redirect&&e.redirect.id,info:e.info,argType:e.argType,func:Boolean(e.func||e.anonymousFunc),noCheats:e.noCheats}))}),i.sendHealth(),i.setRot(i.rx,i.ry,i.bodyRot,!0),i.sendEffects()
 for(let t of this.players)t.pos&&t!==i&&e.send(t.pos)
 l.sendMusicTo(e)},i.sendPos=e=>{if(i.pos&&i.pos.data)for(let t of l.players){if(t===i||!t.pos)continue
 let a=t.id,s=i.posInFlight[a]||0

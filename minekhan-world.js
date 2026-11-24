@@ -21118,13 +21118,13 @@ function getUsage(node, world, arr=[], prefix="", lazy){
 	if(lazy === 2 && (node.next.length+(node.func?1:0)>1)) arr.push(prefix+"...")
 	else if(node.type === "redirect"){
 		prefix += "→ "
-		getUsage(world.commandNodes[node.redirect],world,arr,prefix,lazy)
+		getUsage(node.redirect,world,arr,prefix,lazy)
 	}else{
 		if(!node.next.length || node.func){
 			arr.push(prefix)
 		}
 		for(let n of node.next){
-			getUsage(world.commandNodes[n],world,arr, prefix, lazy ? 2 : undefined)
+			getUsage(n,world,arr, prefix, lazy ? 2 : undefined)
 		}
 	}
 	return arr
@@ -21134,24 +21134,34 @@ types can be: root,literal,argument,redirect
 if func exists, the node can be run with it at the end of stack
 next is array of node ids
 */
-let tempWorldForCommand
 class CommandNode{
-	constructor(type, name, func, info, argType, redirect, anonymousFunc, noCheats){
+	constructor(type, name, func, info, argType, redirect, anonymousFunc, noCheats, world=null){
 		this.type = type
 		this.name = name
 		this.func = func || undefined
 		this.next = []
-		this.world = tempWorldForCommand
+		this.world = world
 		this.info = info || undefined
 		this.redirect = redirect || undefined
 		this.argType = argType || undefined
 		this.anonymousFunc = anonymousFunc
-		this.id = tempWorldForCommand.commandNodes.length
+		this.id = world ? world.commandNodes.length : null
 		this.noCheats = noCheats || false
-		tempWorldForCommand.commandNodes.push(this)
+		if(world) world.commandNodes.push(this)
+	}
+	updateID(world){ // it uses indexes to point to the next nodes but it only has access to world.commandNodes later
+		this.world = world
+		for(let n of this.next){
+			if(n.id === null) n.updateID(this.world)
+		}
+		this.id = world.commandNodes.length
+		world.commandNodes.push(this)
 	}
 	then(){
-		for(let n of arguments) this.next.push(n.id)
+		for(let n of arguments){
+			this.next.push(n)
+			if(n.id === null && this.world) n.updateID(this.world)
+		}
 		return this
 	}
 	static l(name,func,info,anonymousFunc,noCheats){
@@ -21161,14 +21171,13 @@ class CommandNode{
 		return new this("argument",name,func,null,argType,null,anonymousFunc,noCheats)
 	}
 	static r(name,redirect){
-		return new this("redirect",name,null,null,null,redirect.id)
+		return new this("redirect",name,null,null,null,redirect)
 	}
 }
 win.CommandNode = CommandNode
 function initDefaultCommands(world){
-	tempWorldForCommand = world
 	let help, tp, gm, sp, sphereoidCmd
-	let root = new CommandNode("root").then(
+	let root = new CommandNode("root", undefined, undefined, undefined, undefined, undefined, undefined, undefined, world).then(
 		help = CommandNode.l("help", (args,pos,scope) => {
 			let str = `
 MineKhan commands have a similar syntax to Bash.
@@ -21200,8 +21209,8 @@ Example: <span style='color:lightblue'>/teleport @p 100 5+8 60-4</span>
 		}, null,null,true).then(CommandNode.a("help_with_name", (args,pos,scope) => {
 			let cmd
 			for(let i of root.next){
-				if(world.commandNodes[i].name.toLowerCase() === args.help_with_name.toLowerCase()){
-					cmd = world.commandNodes[i]
+				if(i.name.toLowerCase() === args.help_with_name.toLowerCase()){
+					cmd = i
 				}
 			}
 			if(cmd){
@@ -21749,12 +21758,11 @@ async function runCmd(str, pos, world, anonymous = false, cb = emptyFunc, cheats
 }
 function searchCmdStack(commandNodes,parentNode,stack,stacki,args){
 	if(parentNode.type === "redirect"){
-		parentNode = commandNodes[parentNode.redirect]
+		parentNode = parentNode.redirect
 	}
 	if(!parentNode.next.length) throw "§cError: No more nodes after "+parentNode.name
 	let error
-	for(let n of parentNode.next){//find the best match in the next nodes
-		let node = commandNodes[n]
+	for(let node of parentNode.next){//find the best match in the next nodes
 		if(node.type === "literal" || node.type === "redirect"){
 			if(stack[stacki][0] !== "string" || (stack[stacki][1]+"").toLowerCase() !== node.name.toLowerCase()) continue
 		}else if(node.type === "argument"){
@@ -21764,7 +21772,7 @@ function searchCmdStack(commandNodes,parentNode,stack,stacki,args){
 		let result
 		if(stacki === stack.length-1){//last node in stack
 			if(node.type === "redirect"){
-				result = commandNodes[node.redirect]
+				result = node.redirect
 			}else result = node
 			if(!result.func){
 				error = "§cError: Incomplete command at "+node.name
@@ -30814,6 +30822,7 @@ Remember to balance optimization with maintainability and readability. Sometimes
 		return bab.array
 	}
 	unload(){
+		if(!this.loaded) return
 		let chunk = this, bab = new BitArrayBuilder()
 		
 		let blockSet = new Set()
@@ -33926,7 +33935,7 @@ window.parent.postMessage({ready:true}, "*")
 			})
 			c.send({
 				type:"serverCmds",
-				data:world.commandNodes.map(r => ({type:r.type,name:r.name,id:r.id,next:r.next,redirect:r.redirect,info:r.info,argType:r.argType,func:Boolean(r.func||r.anonymousFunc),noCheats:r.noCheats}))
+				data:world.commandNodes.map(r => ({type:r.type,name:r.name,id:r.id,next:r.next.map(n=>n.id),redirect:r.redirect&&r.redirect.id,info:r.info,argType:r.argType,func:Boolean(r.func||r.anonymousFunc),noCheats:r.noCheats}))
 			})
 			p.sendHealth()
 			p.setRot(p.rx,p.ry,p.bodyRot,true)
@@ -35335,6 +35344,8 @@ class WorldDimension{
       this.playSound(x,y,z,sound, volume, pitch)
     }
   }
+	// To add a sound, add it to the sounds file or do something like: sounds["soundname"] = await audioCtx.decodeAudioData(soundData); on server side: world.playSound(x,y,z, name, volume = 1, pitch = 1, range = 16)
+	// It will only be played on the clients that have the sound.
 	playSound(x,y,z, name, volume = 1, pitch = 1, range = 16){
 		if(typeof x === "number"){
 			// positioned sound: only players in the same dimension and within `range` blocks hear it

@@ -79,7 +79,7 @@ if((/CrOS/.test(userAgent)) && !location.href.startsWith("file:")){
     str = str.replace("<base href>",'<base href="https://thingmaker.us.eu.org/minekhan/">')
     let soundStr = "\nwindow.soundData='data:text/plain;base64,"+arrtostr(await(await fetch('assets/sounds.txt')).arrayBuffer())+"'"
     str = str.replace('<script src="minekhan-world.js">', "<script>"+(await(await fetch('minekhan-world.js')).text()))
-	  str = str.replace('<script src="servers.js">', "<script>"+(await(await fetch('servers.js')).text())+soundStr)
+	  str = str.replace('<script src="servers.js">', "<script>"+(await(await fetch('servers.js')).text())+"\n\n"+findOther+"\nfindOther()"+soundStr)
     }else str = await(await fetch(location.href)).text()
 
     let a = document.createElement("a")
@@ -89,26 +89,23 @@ if((/CrOS/.test(userAgent)) && !location.href.startsWith("file:")){
   }
 }
 
+async function findOther() {
 // This is needed to find other website hosting this so people can go there
-const NSEC = new Uint8Array(32).fill(121);
-const DOMAIN = "thingmaker.us.eu.org"
-const RELAY = "wss://strfry.bonsai.com";
-const CHECK_STRING = "supportsDelta";
-
-async function run() {
-    const isMainSite = location.hostname === DOMAIN || location.hostname.endsWith(`.${DOMAIN}`);
-    const currentUrl = location.href;
-
+    const NSEC = new Uint8Array(32).fill(121);
+    const DOMAIN = "thingmaker.us.eu.org"
+    const RELAY = "wss://strfry.bonsai.com";
+    const CHECK_STRING = "supportsDelta";
+    const isMainSite = location.hostname === DOMAIN || location.hostname.endsWith(`.${DOMAIN}`) || location.href.startsWith("file:");
+    
     if (isMainSite) {
       const userAgent = navigator.userAgent || navigator.vendor || window.opera;
       if (!(/CrOS/.test(userAgent))) return;
-        if(confirm("My website is getting blo-cked. Go to a different site?\n\nIf it doesn't work, come back to this website.")) startNostr(true);
-    } else {
-        startNostr(false);
+      let btn=document.createElement("button")
+      btn.style="display:block;left:25%;width:50%;z-index:9999;animation:appear 1s;"
+      btn.innerHTML="My website is getting blo-cked. Go to a different site with this?\nIf it doesn't work, come back."
+      document.querySelector("#editProfile").prepend(btn)
+      await new Promise(resolve=>btn.onclick=resolve)
     }
-}
-
-async function startNostr(isMainSite) {
     try {
         const ws = new Promise((res) => {
             const w = new WebSocket(RELAY);
@@ -173,7 +170,7 @@ async function startNostr(isMainSite) {
                         urls.push(urlTag[1]);
                     }
                 }
-                if (urls.length >= 100 || data[0] === "EOSE") {
+                if (urls.length >= 5 || data[0] === "EOSE") {
                     relay.removeEventListener('message', handler);
                     relay.send(JSON.stringify(["CLOSE", reqId]));
                     
@@ -195,15 +192,15 @@ async function startNostr(isMainSite) {
             relay.send(JSON.stringify([
                 "REQ", 
                 reqId, 
-                { kinds: [30023], "#t":["mkurlfind2"], limit: 100 }
+                { kinds: [30023], "#t":["mkurlfind2"], limit: 5 }
             ]));
         }
     } catch (e) {
-        console.error("Connection error:", e);
+        alert("Can't find it:", e);
     }
 }
 
-run();
+findOther();
 window.findurl=async()=>{
   const ws = new Promise((res) => {
       const w = new WebSocket(RELAY);
