@@ -8586,15 +8586,13 @@ ROTATION = 0x1800 // Mask for the direction bits
   let lastStepSound = 0
   let viewBobIntensity = 0, prevViewBobIntensity = 0, prevViewBob = false, viewBobCount = 0, lastViewBobCount = 0
   let eatSoundTimer = 0
-  let doEndPoem = false, endPoemProgress = 0
+  let endPoemProgress = 0
 	function showEndPoem(){
-		doEndPoem = true
 		endPoemProgress = 0
 		changeScene("endPoem")
 		releasePointer()
 	}
 	function hideEndPoem(){
-		doEndPoem = false
 		endPoemVideo.classList.add("hidden")
 		endPoemVideo.pause()
 		changeScene("loading")
@@ -17178,12 +17176,12 @@ r 11 y  n  n  n
           }
 					this.textEnt2.glow = !!tags.glow2
         }
-        if(tags.text !== this.prevText && (tags.text || tags.text === "")){
-          this.prevText = tags.text
+        if(tags.text !== this.prevText){
+          this.prevText = tags.text||""
           if(this.textEnt){
-            this.textEnt.setText(tags.text)
+            this.textEnt.setText(tags.text||"")
           }else{
-            this.textEnt = this.world.generateTextForEntity(tags.text,this,1/8,[0,0,0],null)
+            this.textEnt = this.world.generateTextForEntity(tags.text||"",this,1/8,[0,0,0],null)
             if((block & isState) === STAIR){
               this.textEnt.offsetZ = -5.5/16
             }else{
@@ -17192,12 +17190,12 @@ r 11 y  n  n  n
             }
           }
         }
-				if(tags.text2 !== this.prevText2 && (tags.text2 || tags.text2 === "")){
-          this.prevText2 = tags.text2
+				if(tags.text2 !== this.prevText2){
+          this.prevText2 = tags.text2||""
           if(this.textEnt2){
-            this.textEnt2.setText(tags.text2)
+            this.textEnt2.setText(tags.text2||"")
           }else{
-            this.textEnt2 = this.world.generateTextForEntity(tags.text2,this,1/8,[0,0,0],null)
+            this.textEnt2 = this.world.generateTextForEntity(tags.text2||"",this,1/8,[0,0,0],null)
             if((block & isState) === STAIR){
               this.textEnt2.offsetZ = 7.25/16
             }else{
@@ -17206,7 +17204,10 @@ r 11 y  n  n  n
             }
           }
         }
-      }
+      }else{
+				if(this.textEnt) this.textEnt.delete(), this.textEnt = null
+				if(this.textEnt2) this.textEnt2.delete(), this.textEnt2 = null
+			}
 		}
     render(){
       totalEntites++
@@ -22378,7 +22379,6 @@ r 11 y  n  n  n
 				if(badChars) rejected = "Username can not have: "+badChars.join(" ")
 				if(whitelist && !whitelist.includes(data.username)){
 					rejected = "oops, You are not in the whitelist for this server."
-					serverWorld.sendAll({type:"message",data:"<span style='color:orange;'>"+data.username+" is not in the whitelist.", fromServer:true})
 				}
 				if(multiplayerPass && data.pass !== multiplayerPass) rejected = "Wrong password."
 
@@ -22435,6 +22435,9 @@ r 11 y  n  n  n
 				let c = new RTCClientContainer(channel,peerConnection,unorderChannel)
 
 				if(serverWorld.event("beforeconnect", {connection:c,data})) return
+				if(whitelist && !whitelist.includes(data.username)){
+					serverWorld.sendAll({type:"message",data:"<span style='color:orange;'>"+data.username+" is not in the whitelist.", fromServer:true})
+				}
 				if(rejected){
 					c.send({type:"error",data:rejected})
 					c.close()
@@ -22457,7 +22460,7 @@ r 11 y  n  n  n
 					type:"pong",
 					id:data.id,
 					data:{
-						name: world.name, version:version+" - "+(location.href.startsWith('file://')?"file":location.href), href:location.href,
+						name: serverWorld.name, version:version+" - "+(location.href.startsWith('file://')?"file":location.href), href:location.href,
 						host:p.username, players: serverWorld.players.map(r => r.username),
 						whitelist, banned, multiplayerPass:multiplayerPass?true:false,
 					}
@@ -32543,7 +32546,7 @@ p.camera.transformation.elements.set(matrix)//*/
 					}
 				}
 				//}
-				if (standing && !doEndPoem || skipWaitingLoading) {
+				if (standing || skipWaitingLoading) {
 					skipWaitingLoading = false
 					/*p.x = p2.x
 					p.y = p2.y
@@ -32560,7 +32563,7 @@ p.camera.transformation.elements.set(matrix)//*/
 			fill(255)
 			textSize(25)
 			ctx.textAlign = "center"
-			if(!findingLand && !doEndPoem){
+			if(!findingLand){
         let cx = p.x >> 4
         let cz = p.z >> 4
         sub = drawChunkMap(cx,cz)
@@ -32571,7 +32574,7 @@ p.camera.transformation.elements.set(matrix)//*/
 				fill(255)
         text(`Loading... ${progress}% complete`, width / 2, height / 2-50)
 				drawLoadBar(width/2,height/2,4)
-      }else if(findingLand && !doEndPoem){
+      }else if(findingLand){
 				let progress = Math.round(serverWorld.spawnPoint.landProg*100)
 				text(`Finding Land... checked ${progress}% of chunks`, width / 2, height / 2-50)
 				drawLoadBar(width/2,height/2,2)
@@ -32676,24 +32679,22 @@ p.camera.transformation.elements.set(matrix)//*/
     
 		let strange=atob("QmV3YXJlIHRoZQpvbmUgdGhhdApyb2xscy4=")
     drawScreens.endPoem = () => {
-      if(doEndPoem){
-        dirt()
-				if(tick) endPoemProgress += mouseDown?0.05:0.002
-				let y = (1-endPoemProgress)*height
-				drawTitleOnly(y)
-				textSize(16*inventory.ss)
-				text("§3I see the player you mean.", width/2, y+0.25*height)
-				text("§2"+player.username+"?", width/2, y+0.5*height)
-				text("§4"+strange, width/2, y+0.65*height, 16*inventory.ss)
-				text("§2........", width/2, y+0.8*height)
-				if(endPoemProgress>1 && endPoemVideo.classList.contains("hidden")){
-					endPoemVideo.classList.remove("hidden")
-					endPoemVideo.currentTime = 0
-					endPoemVideo.onended = hideEndPoem
-					endPoemVideo.src = "https://ia801602.us.archive.org/11/items/Rick_Astley_Never_Gonna_Give_You_Up/Rick_Astley_Never_Gonna_Give_You_Up.mp4"
-					endPoemVideo.play()
-				}
-      }
+			dirt()
+			if(tick) endPoemProgress += mouseDown?0.05:0.002
+			let y = (1-endPoemProgress)*height
+			drawTitleOnly(y)
+			textSize(16*inventory.ss)
+			text("§3I see the player you mean.", width/2, y+0.25*height)
+			text("§2"+player.username+"?", width/2, y+0.5*height)
+			text("§4"+strange, width/2, y+0.65*height, 16*inventory.ss)
+			text("§2........", width/2, y+0.8*height)
+			if(endPoemProgress>1 && endPoemVideo.classList.contains("hidden")){
+				endPoemVideo.classList.remove("hidden")
+				endPoemVideo.currentTime = 0
+				endPoemVideo.onended = hideEndPoem
+				endPoemVideo.src = "https://ia801602.us.archive.org/11/items/Rick_Astley_Never_Gonna_Give_You_Up/Rick_Astley_Never_Gonna_Give_You_Up.mp4"
+				endPoemVideo.play()
+			}
     }
     
     drawScreens.chat = () => {

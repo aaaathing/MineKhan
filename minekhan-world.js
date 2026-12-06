@@ -27140,7 +27140,7 @@ class Chunk {
 		let newX=0, newY=0, newZ=0
 		for(let cv = 0; cv < amount; cv++) {
 			if(!onlyOne||cv<1){ // for changing back to single blocks (old version) without changing order of random
-			var block = this.getBlock(x+newX, y+newY, z+newZ)
+			var block = this.world.getBlock(this.x+x+newX, y+newY, this.z+z+newZ)
 			var canReplace = false
 			if(Array.isArray(replace)){
 				for(var id of replace){
@@ -27154,7 +27154,7 @@ class Chunk {
 					canReplace = true
 				}
 			}
-			if(canReplace) this.setBlock(x+newX, y+newY, z+newZ,blockID);
+			if(canReplace) this.world.spawnBlock(this.x+x+newX, y+newY, this.z+z+newZ,blockID);
 			}
 			newX = round(random(-size, size));
 			newY = round(random(-size, size));
@@ -29351,7 +29351,14 @@ class Chunk {
 		}else if(this.type === "nether"){
 			for (let i = 0; i < 16; i++) {
 				for (let k = 0; k < 16; k++) {
-					if (random() < 0.005 && type === "nether" && ground > 79 && (b === "crimsonForest" || b === "warpedForest")){
+					wx = this.x + i
+					wz = this.z + k
+
+					ground = this.tops[k * 16 + i]
+
+					let b = biomes[this.biomes[k * 16 + i]]
+					
+					if (random() < 0.005 && type === "nether" /*&& ground > 79*/ && (b === "crimsonForest" || b === "warpedForest")){
 						this.spawnNetherMushroom(i,ground,k,wx,wz,b)
 					}
 					var block = this.getBlock(i, ground, k)
@@ -29382,7 +29389,7 @@ class Chunk {
 							z += r&1 - 1; r >>>= 1
 							world.spawnBlock(x,y,z, blockIds.glowstone)
 						}*/
-						this.generateOldBlob(0, blockIds.glowstone, 20, wx,this.ceils[k * 16 + i],wz, 2)
+						this.generateOldBlob(0, blockIds.glowstone, 20, i,this.ceils[k * 16 + i],k, 2)
 					}
 					
 					for(l=0; l<16; l++){
@@ -29390,7 +29397,7 @@ class Chunk {
 						let y = random(10, 177)
 						let z = random(0, 16)
 						if(world.getBlock(wx+x,y,wz+z) === blockIds.netherrack && world.getBlock(wx+x,y+1,wz+z) === blockIds.netherrack && world.getBlock(wx+x,y-1,wz+z) === blockIds.netherrack){
-							world.setBlock(wx+x,y,wz+z, blockIds.netherQuartzOre)
+							world.spawnBlock(wx+x,y,wz+z, blockIds.netherQuartzOre)
 						}
 					}
 					
@@ -29399,7 +29406,7 @@ class Chunk {
 						let y = random(10, 177)
 						let z = random(0, 16)
 						if(world.getBlock(wx+x,y,wz+z) === blockIds.netherrack && world.getBlock(wx+x,y+1,wz+z) === blockIds.netherrack && world.getBlock(wx+x,y-1,wz+z) === blockIds.netherrack){
-							world.setBlock(wx+x,y,wz+z, blockIds.netherGoldOre)
+							world.spawnBlock(wx+x,y,wz+z, blockIds.netherGoldOre)
 						}
 					}
 				}
