@@ -17,6 +17,7 @@
 @MineKhan-thingmaker version Beta 1.1.3
 
 You can make a spin-off/fork/copy of this. If you do, please keep the current credits and don't change them.
+Do not edit the minified code because it is missing so much important information! The non-minified code is on GitHub or at these urls relative to this page: ./minekhan.html ./minekhan-world.js ./servers.js
 
 	Notes and accreditation:
 Original: https://github.com/willard21/minekhan
@@ -1627,7 +1628,7 @@ world.on("touchportal", e => {
 // You can use custom terrain generation. See terrain example.
 </code></pre>
 <hr>-->
-<!--<p>// You can add custom commands. It is a bit complicated.</p>
+<p>// You can add custom commands. It is a bit complicated.</p>
 <details><summary>Code</summary><pre><code>
 world.rootCommandNode.then(
 	CommandNode.l("myCommand", (args,pos,scope) => {
@@ -1643,7 +1644,7 @@ world.rootCommandNode.then(
 // The arguments for CommandNode.a (argument): name,func,argType,anonymousFunc,noCheats
 // There is a difference between JavaScript arguments and command arguments.
 </code></pre></details>
-<hr>-->
+<hr>
 <hr>
 <h2>// Simple claim system</h2>
 <p>// This is a simple claim system. People can claim chunks to prevent other people from breaking it.</p>
@@ -1717,7 +1718,8 @@ world.rootCommandNode.then(
 	}, "Teleport to world spawn point.", null, true),
 
 	CommandNode.l("home", (args,player,scope) => {
-		if(player.tp) player.tp(player.spawnPoint.x, player.spawnPoint.y, player.spawnPoint.z, "")
+		if(player.tp && player.spawnPoint) player.tp(player.spawnPoint.x, player.spawnPoint.y, player.spawnPoint.z, "")
+		else return ["No home yet",""]
 	}, "Teleport to your spawn point.", null, true),
 
 	CommandNode.l("tpa", null, "Ask to teleport to someone.").then(
@@ -1770,13 +1772,19 @@ world.on("connect", e => {
 		player.tp(0,6,0,"loginDim"), player.cheats = false, player.setGameMode("spectator")
 	}
 })
+world.on("respawn", e => {
+	let player = e.player
+	if(pass[player.username]){
+		player.tp(0,6,0,"loginDim"), player.cheats = false, player.setGameMode("spectator")
+	}
+})
 world.on("join", e => {
 	let player = e.player
 	if(pass[player.username]){
 		player.tp(0,6,0,"loginDim"), player.cheats = false, player.setGameMode("spectator")
 		player.connected = false // Don't save player data
-		player.sendMessage("Please login. Type /login then your password.")
-		player.connection.send({type:"title", data:"Please login.", sub:"Type /login then your password", color:"yellow", stay:1000000})
+		player.sendMessage("Please login to your account, "+player.username+". Type /login then your password.")
+		player.connection.send({type:"title", data:"Please login", sub:"to your account, "+player.username+".\nType /login then your password", color:"yellow", stay:1000000})
 	}else{
 		player.sendMessage("Register to protect your stuff. Type /register then choose a password.")
 	}
@@ -1787,15 +1795,16 @@ world.rootCommandNode.then(
 		if(player.connected && player.username !== "Steve"){
 			pass[player.username] = args.pass
 			saveToDB("pass", pass)
+			return ["Registered successfully",""]
 		}else return ["Can not register",""]
-	}, "number", null, true)),
+	}, "string", null, true)),
 	CommandNode.l("login").then(CommandNode.a("pass", (args,player,scope) => {
 		if(!player.connected && pass[player.username] === args.pass){
 			player.loadSave() // Load normally
 			player.connected = true
 			player.connection.send({type:"title", data:""})
 		}else return ["Wrong password",""]
-	}, "number", null, true))
+	}, "string", null, true))
 )
 </code></pre></details>
 <hr>
@@ -6660,7 +6669,7 @@ if time is 0, it will update every time
 		adjustBrightness: false,
 		reach: 5, // Max distance player can place or break blocks
 		graphics: "morereal", //Null means not changed yet (same as normal)
-		resolution: true,
+		resolution: true, //! Do not optimize by changing these settings in the code. People can already change it themself! There is some actual code that can be optimized, like in chunk meshing or entities or block updates. And don't edit the minified code! (see the note at the top)
 		simulationDistance: 1
 	}
 	let settings = Object.assign({}, defaultSettings)
@@ -10960,7 +10969,7 @@ return//*/
 	function roundBits(number) {
 		return ((number * 1000000 + 0.5) | 0) / 1000000
 	}
-	function rayTrace(x, y, z, shape, noOffset) {
+	function rayTrace(x, y, z, shape, noOffset, flipSide) {
 		let cf, cd = 1e9, cix, ciy, ciz; //Closest face and distance
 		let m; //Absolute distance to intersection point
 		let ix, iy, iz; //Intersection coords
@@ -10968,6 +10977,7 @@ return//*/
 		let east = p.direction.x < 0
 		let top = p.direction.y < 0
 		let north = p.direction.z < 0
+		if(flipSide) east = !east, top = !top, north = !north
 		let verts = shape.verts
 		let faces = verts[0]
     noOffset = noOffset ? 0 : 1
@@ -11189,15 +11199,6 @@ return//*/
     if(p.survival) settings.reach = 5
 		let reach = settings.reach
 
-		let blockState = world.getBlock(p2.x, p2.y, p2.z, p.dimension)
-		/*if (blockState && !(blockData[blockState].noHitbox && !(holding && blockData[holding].allHitbox))) {
-			hitBox.pos = [ p2.x, p2.y, p2.z ]
-			hitBox.closest = 0
-			hitBox.shape = blockData[blockState].shape
-      if(hitBox.shape.hitbox) hitBox.shape = hitBox.shape.hitbox
-			return
-		}*/
-
 		let pd = p.direction
 
     let doOffset = p.thirdPerson ? 0 : 1
@@ -11215,6 +11216,22 @@ return//*/
 		let maxZ = 0
 
     runEntityRayTrace()
+		let block = world.getBlock(minX, minY, minZ)
+		if (block && !(blockData[block].noHitbox && !(holding && blockData[holding].allHitbox)) && blockData[block].solid) { // check block that player is inside. ignore if not solid
+			let shape = blockData[block].shape
+			if(shape.hitbox) shape = shape.hitbox
+			let rt = rayTrace(minX, minY, minZ, shape, p.thirdPerson, true)
+
+			if (rt[1] && rt[0] < hitBox.closest) {
+				hitBox.closest = rt[0]
+				hitBox.face = rt[1]
+				hitBox.pos = [ minX, minY, minZ ]
+				hitBox.shape = shape
+				if(entHitbox.ent && entHitbox.closest < hitBox.closest) hitBox.pos = null
+				else entHitbox.ent = null
+				return
+			}
+		}
 		for (let i = 0; i < reach + 1; i++) {
 			if (i > reach) {
 				i = reach
@@ -12086,72 +12103,121 @@ return//*/
 		analytics.totalRenderTime += performance.now() - renderStart
 	}
   
-  const ambientDist = 16
-  //let blockTempCount = 0, avgBlockTemp = 0
-  function updateAmbient(){ //todo: some sounds have different distances you can hear it from
-    //blockTempCount = 0
-    //avgBlockTemp = 0
-		for(let i in currentAmbientPanner) currentAmbientPanner[i].isCloseEnough = false
 
-		if(!performFast){
-			let sections = world.getAmbients(p2.x,p2.y,p2.z,player.dimension)
-			for (let section of sections) {
-				const {x:sx,y:sy,z:sz} = section
-				for (let data of section.ambients) {
-					const block = section.pallete[data & 0x1fff]
-					const loc = data >> 19 & 0xfff
-					const x = (loc & 15) + sx
-					const y = (loc >> 4 & 15) + sy
-					const z = (loc >> 8 & 15) + sz
-					let blockObj = blockData[block]
-					let dist = dist3(x,y,z,p.x,p.y,p.z)
-					let pos = x+","+y+","+z
-					if (block && blockObj.ambientSound) {
-						let amount = 1-dist/ambientDist
-						if(currentAmbientPanner[pos]){
-							let v = currentAmbientPanner[pos]
-							v.positionX.value = x
-							v.positionY.value = y
-							v.positionZ.value = z
-							v.theBlock = block
-							v.isCloseEnough = true
-						}else{
-							let v = posSound(x,y,z)
-							v.theBlock = block
-							v.isCloseEnough = true
-							currentAmbientPanner[pos] = v
-						}
-					}else if(currentAmbientPanner[pos]){
-						delete currentAmbientPanner[pos]
-					}
-					if(block && (blockObj.temperature || blockObj.temperature === 0) && dist < 5){
-						let amount = 1-dist/5
-						p.temperature += (blockObj.temperature-p.temperature) * amount*0.125
-						/*avgBlockTemp += (blockObj.temperature-p.temperature)*amount
-						//avgBlockTempDist += dist/5
-						blockTempCount += amount*/
-					}
-				}
-			}
-		}
-    for(let i in currentAmbient){
-      if(!currentAmbientPanner[i] || !currentAmbientPanner[i].isCloseEnough){
-        currentAmbient[i].source.stop()
-        delete currentAmbient[i]
-				delete currentAmbientPanner[i]
-      }
+	const ambientDist = 16
+	const ambientDistSq = ambientDist * ambientDist
+	const MAX_PER_DIRECTION = 4
+
+	const ambientSectors = Array.from({length: 8}, () => [])
+
+	function updateAmbient() {
+    for (const sector of ambientSectors) sector.length = 0
+
+    if (!performFast) {
+        const sections = world.getAmbients(p2.x, p2.y, p2.z, player.dimension)
+
+        for (const section of sections) {
+            const {x:sx, y:sy, z:sz} = section
+            const palette = section.pallete
+
+            for (const data of section.ambients) {
+                const block = palette[data & 0x1fff]
+                if (!block) continue
+
+                const blockObj = blockData[block]
+                if (!blockObj) continue
+
+                const loc = data >> 19 & 0xfff
+                const x = (loc & 15) + sx
+                const y = (loc >> 4 & 15) + sy
+                const z = (loc >> 8 & 15) + sz
+
+                const dx = x - p.x
+                const dy = y - p.y
+                const dz = z - p.z
+                const distSq = dx*dx + dy*dy + dz*dz
+
+                if (blockObj.temperature !== undefined && distSq < 25) {
+										const dist = Math.sqrt(distSq)
+										const influence = Math.exp(-dist * 0.65)
+										p.temperature += (blockObj.temperature - p.temperature) * influence * 0.125
+								}
+
+                if (!blockObj.ambientSound || distSq >= ambientDistSq) continue
+
+                const sector = Math.floor((Math.atan2(dx, dz) + Math.PI*2 + Math.PI/8) / (Math.PI/4)) % 8
+                const candidates = ambientSectors[sector]
+
+                // Insert in sorted order, keeping only the best 4
+                const pos = x+","+y+","+z
+                const playing = !!currentAmbient[pos]
+                let i = 0
+
+                while (i < candidates.length) {
+                    const otherPos = candidates[i]+","+candidates[i+1]+","+candidates[i+2]
+                    const otherPlaying = !!currentAmbient[otherPos]
+
+                    if (playing && !otherPlaying) break
+                    if (playing === otherPlaying && distSq < candidates[i+4]) break
+                    i += 5
+                }
+
+                if (i >= MAX_PER_DIRECTION*5) continue
+
+                candidates.splice(i, 0, x, y, z, block, distSq)
+                if (candidates.length > MAX_PER_DIRECTION*5) candidates.length = MAX_PER_DIRECTION*5
+            }
+        }
     }
-    for(let i in currentAmbientPanner){
-      let v = currentAmbientPanner[i]
-      let blockObj = blockData[v.theBlock]
-      if(currentAmbient[i]){
-        currentAmbient[i].gain.value = settings.volume*currentAmbient[i].originalVolume
-      }else{
-        playSound(blockObj.ambientSound, 0, 1, null, v, null, true, (source, gainNode, volume) => {currentAmbient[i] = gainNode; currentAmbient[i].source = source; currentAmbient[i].originalVolume = volume/settings.volume})
-      }
+
+    // Stop sounds no longer selected
+    for (const pos in currentAmbient) {
+        let found = false
+
+        for (const sector of ambientSectors) {
+            for (let i = 0; i < sector.length; i += 5) {
+                if (sector[i]+","+sector[i+1]+","+sector[i+2] === pos) {
+                    found = true
+                    break
+                }
+            }
+            if (found) break
+        }
+
+        if (!found) {
+            currentAmbient[pos].source.stop()
+            delete currentAmbient[pos]
+            delete currentAmbientPanner[pos]
+        }
     }
-    //avgBlockTemp /= (blockTempCount||1)
-  }
+
+    // Start selected sounds
+    for (const sector of ambientSectors) {
+        for (let i = 0; i < sector.length; i += 5) {
+            const x = sector[i]
+            const y = sector[i+1]
+            const z = sector[i+2]
+            const block = sector[i+3]
+            const pos = x+","+y+","+z
+
+            if (currentAmbient[pos]) {
+                currentAmbient[pos].gain.value = settings.volume * currentAmbient[pos].originalVolume
+                continue
+            }
+
+            const v = posSound(x, y, z)
+            v.theBlock = block
+            currentAmbientPanner[pos] = v
+
+            playSound(blockData[block].ambientSound, 0, 1, null, v, null, true, (source, gainNode, volume) => {
+                currentAmbient[pos] = gainNode
+                currentAmbient[pos].source = source
+                currentAmbient[pos].originalVolume = volume / settings.volume
+            })
+        }
+    }
+	}
+
   
   let updtPlayer = function(){
     if(p.ry - p.bodyRot > Math.PI) p.bodyRot += Math.PId //prevent weird thing happening when rotation was 0 but is now 360
@@ -13948,7 +14014,7 @@ r 11 y  n  n  n
 						//this.extraRenderData[this.renderLength-1] = getRandomRotate(blockState,x+this.x,y+this.y,z+this.z,visible)
 					}
 
-					if(this.ambients.length<50 && (blockData[blockState].ambientSound || blockData[blockState].temperature !== undefined)){
+					if((blockData[blockState].ambientSound || blockData[blockState].temperature !== undefined)){
 						const pos = (x | y << 4 | z << 8) << 19
 						this.ambients[this.ambients.length] = 1 << 31 | pos | palleteIndex
 						this.hasAmbients = true
@@ -14003,11 +14069,7 @@ r 11 y  n  n  n
 				this.hasAmbients = !!this.ambients.length
 			}else{
 				if(ambientIdx < 0 && hasAmbient){
-					if(this.ambients.length<50){ // limit number of ambients (might cause inconsistencies)
-						ambientIdx = this.ambients.length++
-					}else{
-						ambientIdx = 0 // replace first one
-					}
+					ambientIdx = this.ambients.length++
 					this.hasAmbients = true
 				}
 				this.ambients[ambientIdx] = 1 << 31 | pos | this.palleteMap[blockState]
@@ -14874,15 +14936,14 @@ r 11 y  n  n  n
 			}
 			let arrayDone = performance.now()
 
-			let data = barray.slice(0, index)
+			let data = barray.subarray(0, index)
 
 			let maxY = minHeight
 			let minY = maxHeight
-			let y = 0
-			for (let i = 1; i < data.length; i += 6) {
-				y = data[i]
-				maxY = max(maxY, y)
-				minY = min(minY, y)
+			for (let i = 1; i < data.length; i += 14) {
+				const y = data[i];
+				if (y > maxY) maxY = y;
+				if (y < minY) minY = y;
 			}
 			this.maxY = maxY
 			this.minY = minY
@@ -25067,7 +25128,9 @@ p.camera.transformation.elements.set(matrix)//*/
       if(window.opener !== null || window.history.length === 1){
         close()
       }else{
-        location.href = "offdown.html"
+        let myStuff=document.querySelector("#myStuff")
+				if(myStuff)myStuff.hidden=false
+				else location.href="/"
       }
     })
     Button.add(width / 2 - 235*ss, height / 2 + 160*ss, 40*ss, 40*ss, "?", "main menu", r => changeScene("options help"), null, "Help")
@@ -30378,8 +30441,8 @@ p.camera.transformation.elements.set(matrix)//*/
 		"gravel.step2":0.5,
 		"gravel.step3":0.5,
 		"gravel.step4":0.5,
-		"fire.fire":0.125,
-		"portal.portal":0.125,
+		//"fire.fire":0.125,
+		//"portal.portal":0.125,
 		"cow.step1":0.1,
 		"cow.step2":0.1,
 		"cow.step3":0.1,
@@ -30409,8 +30472,8 @@ p.camera.transformation.elements.set(matrix)//*/
 		"spider.step2":0.1,
 		"spider.step3":0.1,
 		"spider.step4":0.1,
-		"liquid.water":0.125,
-		"liquid.lava":0.125,
+		//"liquid.water":0.125,
+		//"liquid.lava":0.125,
   }
 	let soundPitches = {
 		"dirt.dig1":0.8,
@@ -30811,11 +30874,11 @@ p.camera.transformation.elements.set(matrix)//*/
 			track.url = url
       track.audio.currentTime = time
     } else if(Math.abs(track.audio.currentTime - time) > 0.5) {
-			if(track.audio.duration && time>track.audio.duration) return
+			if(track.audio.duration && time>track.audio.duration) return track.audio.pause()
       track.audio.currentTime = time
     }
-		if(track.audio.volume !== volume) track.audio.volume = volume
-		if(track.audio.playbackRate !== pitch) track.audio.playbackRate = pitch
+		if(track.audio.volume !== volume) {try{track.audio.volume = volume}catch{}}
+		if(track.audio.playbackRate !== pitch) {try{track.audio.playbackRate = pitch}catch{}}
     track.audio.play().catch(console.warn)
     worldMusicFadeTo(track, 1)
   }

@@ -1337,7 +1337,7 @@ const blockData = [
 				}
 				ent.tp(ent.x,ent.y,ent.z,ent.dimension === "nether" ? "" : "nether")
 				ent.doingPortal = blockIds.portal
-				ent.world.playSound(x,y,z,"portal.travel")
+				ent.world.playSound(ent.x,ent.y,ent.z,"portal.travel")
 				if(ent.type === "Player") ent.addAchievment("Into the Nether")
 			}
 		},
@@ -9014,7 +9014,7 @@ const blockData = [
 			}
 			ent.tp(nx,ny,nz,ent.dimension === "end" ? "" : "end")
 			ent.doingPortal = blockIds.endPortal
-			ent.world.playSound(x,y,z,"portal.travel")
+			ent.world.playSound(ent.x,ent.y,ent.z,"portal.travel")
 			if(ent.type === "Player"){
 				ent.addAchievment("Into the End")
 				if(ent.dimension === "" && !ent.didEndPoem /*&& !ent.cheats*/){
@@ -12210,10 +12210,10 @@ const blockData = [
 			let on = world.getTagByName(x,y,z,"power")
 			if(on && !(b&FLIP)){
 				b |= FLIP
-				world.setBlock(x,y,z,b,false,false,false,true)
+				if(blockData[b]) world.setBlock(x,y,z,b,false,false,false,true)
 			}else if(!on && (b&FLIP)){
 				b &= ~FLIP
-				world.setBlock(x,y,z,b,false,false,false,true)
+				if(blockData[b]) world.setBlock(x,y,z,b,false,false,false,true)
 			}
 			this.railonupdate(x,y,z,b,world)
 		},
@@ -13015,6 +13015,9 @@ const crafts = {
 	"diamondBoots,netheriteIngot":{name:"netheriteBoots",shapeless:true},
 
 	"dirt":{name:"packedMud",shapeless:true},
+	"dirt,dirt,air,dirt,dirt":{name:"dirtBall",shaped:true},
+	"dirt,dirt":{name:"dirt|SLAB",shaped:true},
+	"dirt,air,air,dirt,dirt":{name:"dirt|STAIR",shaped:true},
 }
 for (let i = 1; i < BLOCK_COUNT; ++i){
 	const block = blockData[i]
@@ -30006,7 +30009,7 @@ class Chunk {
 					//glow lichen
 					let x = wx, z = wz
 					let y = round(random(0,caveMax))
-					if(!this.getBlock(x,y,z)) continue
+					if(!world.getBlock(x,y,z)) continue
 					let block = blockIds.glowLichen
 					switch(floor(random()*4)){
 						case 0:
@@ -30456,9 +30459,9 @@ class Chunk {
 		}
 		if(this.world.weather)weatherStuff:{
 			let x = rand(16) | 0, z = rand(16) | 0
-			snow:if(this.world.weather === "snow" || this.world.weather === "rain"){
-				if(this.world.weather === "rain" && getBiomeTemperature(biomes[this.biomes[z * 16 + x]]) > 0.15) break snow
-				if(this.edited && rand(this.world.weatherAmount) > 0.9){
+			snow:if(this.world.world.weather === "snow" || this.world.world.weather === "rain"){
+				if(this.world.world.weather === "rain" && getBiomeTemperature(biomes[this.biomes[z * 16 + x]]) > 0.15) break snow
+				if(this.edited && rand(this.world.world.weatherAmount) > 0.9){
 					let y = this.solidTops[z * 16 + x]
 					if(y < minHeight || y > weatherHeight) break snow
 					let b = this.getBlock(x,y,z), blockMode, set
