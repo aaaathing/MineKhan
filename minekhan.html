@@ -18617,7 +18617,7 @@ r 11 y  n  n  n
     render(){
       totalEntites++
       if(this.hidden) return
-			if(performFast && !p.thirdPerson && (this === p.spectating || this === p)) return
+			if(!p.thirdPerson && (this === p.spectating || this === p)) return
       renderedEntities++
       let diff = (now - this.lastUpdate) / tickTime
 			if (diff > 1) diff = 1
